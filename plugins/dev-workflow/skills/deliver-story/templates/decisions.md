@@ -7,7 +7,7 @@ IDs: DEC-n (never renumbered); links to AC-n, BR-n, NFR-n, PC-n, T-n.
 Status values:
 - `OPEN`: waiting for the human.
 - `ANSWERED`: the human decided (their words verbatim).
-- `SHIFTED-RIGHT`: the business analyst (business questions) or architect (the rest) decided under shift-right mode; the human has not reviewed it yet.
+- `SHIFTED-RIGHT`: the business analyst (business questions) or architect (the rest) decided under shift-right mode; the human has not reviewed it yet. What a role picked to meet a human's answer is one of these, not `ANSWERED`.
 - `CONFIRMED`: the human reviewed a shifted-right decision and kept it.
 - `REVERTED`: the human asked to undo it; see the PC-n that did.
 
