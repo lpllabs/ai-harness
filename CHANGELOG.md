@@ -2,6 +2,11 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.37.0 – 2026-12-29
+
+- **A deliver-story run stays in force until it is finished.** Before, a message in the middle ("change the prototype", "this doesn't work") was often handled as a separate request and the workflow was forgotten. Now starting the skill opens the run, a new hook (`hooks/workflow_reminder.py`) ties every later message to it, and Claude marks the run finished when it is closed or dropped, or when you say to leave the workflow.
+- New section "When the human speaks mid-run" in `run-rules.md`: where a sample change, a bug, another way to build it, or work outside the story goes.
+
 ## 0.36.0 – 2026-12-29
 
 - **You approve what is built; the run decides how.** The owner on 2026-12-29: "the AI would never decide any change related to the prototype and require approval from me for requirement (shift left for sampling and shift right for implement)". This replaces "the sample is shown, not asked" from 0.35.1:

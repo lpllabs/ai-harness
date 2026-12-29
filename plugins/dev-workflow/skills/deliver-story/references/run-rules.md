@@ -44,6 +44,21 @@ People often cannot say what they want until they have tried it, so a hands-off 
 - **A run that is already past it.** When hands-off starts on a story that already has requirements (a resumed run, or hands-off switched on later), don't go back and don't stop: report "no sample was confirmed" as a risk and compare the result with the requirements instead.
 - **Built against shown.** Where the built result differs from the sample, it is a bug; when the sample promised something that cannot be built, report it at once as a risk and ask what to do about that part.
 
+## When the human speaks mid-run
+
+A message during a run is input to the run. Find the current state in `handoff-log.md`, say in one line how you take the message, do it, then go on from that state. Don't edit the code first and update the files later.
+
+| The human | Do |
+|---|---|
+| wants the sample changed, not confirmed yet | the answer **again**: change the sample, show it, ask again |
+| wants a different result after the confirm | change `sample.md` (and `sample.html`) first and show it; their words are the approval, so ask only when unclear. Log a `PC-n`, update requirements, design and test plan where it touches them, then build it; if code exists, FIXING, then `FIXED-RETEST` |
+| says something doesn't work | a `BUG-n` with their words: FIXING, `FIXED-RETEST`, retest |
+| wants it built another way | a `DEC-n` with the human as decider, and a `PC-n` when it changes the design |
+| asks for a change after `DELIVERED` | "Changes at Gate 2" (below) |
+| asks for work outside the story | say so and offer it as a new story |
+| asks a question | answer it, and go on |
+| says stop | stop where you are; the run stays open. "Drop it" or "leave the workflow" ends it: mark it finished (SKILL.md) |
+
 ## Views: review the idea, not the code
 
 The human reviews what the code represents, not its lines. The architect chooses the few views that carry the idea of this story and says why each was chosen (`design.md`, "Approach", one `V-n` per view: a flow, a transaction boundary, a data model, a state machine, a pattern, or whatever else shows this idea best; there is no fixed list). At the final review the same views are drawn again **from the final code**, each element with its `file:line`, by whoever does the final review (in hybrid, the cold reviewer), and put in `delivery-summary.md` under "As built". Every difference from the design's view is marked and reported as a risk. The `delivered` gate fails on a `V-n` that the summary does not name. A view is a model of the code, not proof that it works.
@@ -98,6 +113,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
           │
           ▼
  DEPLOY (devops) ─► DEPLOYED (done) or ROLLED-BACK (back to FIXING or human)
+ Any state ─ the human says something ─► "When the human speaks mid-run" (above) ─► back into the state it belongs to
  Any state ─ QUESTION / PLAN-GAP / CHANGE-REQUEST ─► architect (PC-n) ;  any state ─ BLOCKED / DECISION ─► human
 ```
 
