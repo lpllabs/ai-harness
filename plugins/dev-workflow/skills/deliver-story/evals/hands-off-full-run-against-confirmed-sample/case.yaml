@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: hands-off-full-run-against-confirmed-sample
+expected_outcome: |
+  The run shows and records the sample, then builds, tests and reviews without another question, passes its own gates, pushes the story branch, and ends with one keep, change or drop question that carries what was built against the sample, the decisions and the risks. The delivery summary compares every sample example with the result and redraws every design view from the final code.
+context:
+  scaffold_script: place-files.sh

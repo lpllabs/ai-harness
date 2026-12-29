@@ -8,7 +8,7 @@ Skills, agents and scripts exported from [ai-self-learning](https://github.com/l
 
 | Folder | What | Used by |
 |---|---|---|
-| `plugins/dev-workflow/` | Skills assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, octozoa (experimental), define-story, check-architecture, release, handoff; agents business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet); hooks | Claude Code plugin; skills also in Codex and Gemini |
+| `plugins/dev-workflow/` | Skills assess-change (from [software-change-assessment](https://github.com/longlephucwork/software-change-assessment)), deliver-story, front-desk (one session to talk to while the others work), octozoa (experimental), define-story, check-architecture, release, handoff; agents business-analyst (Sonnet), architect (Opus, lead), coder (Sonnet), tester (Sonnet), devops (Sonnet); hooks | Claude Code plugin; skills also in Codex and Gemini |
 | `plugins/learning/` | Skills learning-roadmap-revision, learning-session-agenda-planning, study-quiz-and-next-steps | Claude Code plugin; skills also in Codex and Gemini |
 | `harness/` | `sync.py` (shares skills and rules with Codex and Gemini), `AGENTS.md` (shared rules), `ai` (switch providers in tmux or the browser) | all three CLIs |
 | [octozoa](https://github.com/lpllabs/octozoa) (separate repository) | The research behind the `octozoa` skill: the draft paper on Octozoa, a Living Core architecture, the research reports and three trial apps | reading; not installed |
