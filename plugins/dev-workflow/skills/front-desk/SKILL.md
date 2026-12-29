@@ -14,9 +14,13 @@ When the user asks what is going on (or opens with nothing else), show one board
 1. List the user's sessions with `list_sessions` (limit 100; read every page while `has_more` is true, because a session missing from the board is a question the user never sees). Leave out archived sessions and this session.
 2. Sort by `status_bucket`: **waiting for you** (blocked), **working**, **done**, **failed**.
 3. For each session, the board line is its own `post_turn_summary` (`needs_action`, else `recent_action`), passed on as written. Don't read a session's transcript for the board, and don't judge, merge or explain what it says. Only when the user asks for more about one session ("show me 2"), read that session's last message alone: `list_events` with kinds `["assistant"]` and limit 5.
-4. Show a table, waiting first: a number, the session's title, the repository, and one line (the question, word for word when it is short; otherwise what it is doing or what it finished). Nothing else: the user reads this at a glance.
+4. Show a table, waiting first: a number, the session's title as a link to it (`https://claude.ai/code/<session id>`, so one click switches the user there), and one line (the question, word for word when it is short; otherwise what it is doing or what it finished). Nothing else: the user reads this at a glance.
 
 The number is how the user points at a session ("answer 2: yes"). Keep the same numbers until you show a new board.
+
+## Switching
+
+"Go to 2" or "open 2" → give that session's link alone, nothing else. In the desktop app, a session this one started can be brought forward directly (`open_session_in`, target `focus`); any other session opens through its link.
 
 ## Carrying an answer
 
