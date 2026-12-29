@@ -4,9 +4,10 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 
 ## 0.36.1 – 2026-12-29
 
-Three gaps a full test run on 0.36.0 showed:
+Gaps the test runs on 0.36.0 showed:
 
 - A slip or contradiction in the confirmed sample is told to you: asked when it changes what gets built, otherwise reported as a risk. Before you see a sample, its examples are checked against each other.
+- Anything you could see in the result counts as yours to decide, also a detail the sample's examples don't show; when in doubt the run asks, several questions together.
 - Every risk is said in chat when it is logged. Gaps visible at the start (no pull requests, no CI, a blocked site) are reported at the start.
 - A project without pull requests: "keep" means you merge, and the run gives you the exact commands. It still never merges into or pushes `main`/`master` itself.
 
