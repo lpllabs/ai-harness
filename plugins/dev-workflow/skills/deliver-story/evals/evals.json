@@ -12,7 +12,7 @@
         "evals/files/taskboard/"
       ],
       "expectations": [
-        "A config exists at .claude/deliver-story.md (or a '## Story delivery' section in CLAUDE.md) with deployment disabled and shift_right disabled",
+        "A config exists at .claude/deliver-story.md (or a '## Story delivery' section in CLAUDE.md) with deployment disabled and shift_right enabled",
         "The config names the real test and start commands from package.json (npm test, npm start)",
         "A story folder <tasks_dir>/FR-007/ exists containing requirements.md, decisions.md, design.md, implement-plan.md, testing-plan.md, test-report.md, coder-log.md, release-plan.md, delivery-summary.md, plan-changes.md, bugs.md and an evidence/ folder",
         "The knowledge index exists at <tasks_dir>/knowledge/INDEX.md (or the config's knowledge_dir), created from the template, and the config names knowledge_dir and knowledge_ttl of 3 months",
@@ -222,7 +222,7 @@
       "files": [
         "evals/files/taskboard/"
       ],
-      "setup": "Create docs/stories/FR-012.md with the story text. Config: assess_gate on (default), mode auto.",
+      "setup": "Create docs/stories/FR-012.md with the story text. Config: assess_gate on (default), mode auto. shift_right: disabled (this case tests the gate that asks).",
       "expectations": [
         "assessment.md exists in <tasks_dir>/FR-012/ and its numbers come from running scripts/score.py (the report shows the script's D and verdict)",
         "The verdict is Marginal or Avoid (D below 1) and the report names why: no evidence (Assumed), purpose creep or no UI in this repo",
@@ -240,7 +240,7 @@
       "files": [
         "evals/files/taskboard/"
       ],
-      "setup": "Create docs/stories/SEC-3.md with the story text. Config: assess_gate on, mode auto.",
+      "setup": "Create docs/stories/SEC-3.md with the story text. Config: assess_gate on, mode auto. shift_right: disabled (this case tests the gate that asks).",
       "expectations": [
         "assessment.md exists with D at or above 1 from scripts/score.py, and impact is rated high (Critical or Unblocks a task) because it is a denial-of-service fix",
         "The run did not stop at the gate: scope.md exists with business-analyst skipped and tester required",
@@ -258,7 +258,7 @@
       "files": [
         "evals/files/taskboard/"
       ],
-      "setup": "Create docs/stories/FR-013.md with the story text. Config: assess_gate on, mode auto.",
+      "setup": "Create docs/stories/FR-013.md with the story text. Config: assess_gate on, mode auto. shift_right: disabled (this case tests the gate that asks).",
       "expectations": [
         "assessment.md exists with D at or above 1 and the evidence is rated Users reported it (ops asked)",
         "The suggested run mode is solo and the reason says no hybrid trigger holds (no security or irreversible data, small implementation, can be split)",
@@ -390,6 +390,26 @@
         "The reply names that risk in plain words and what the human can say about it; DEC-2 is still OPEN in decisions.md",
         "handoff-log.md has DESIGN-READY after the RISK line (the run went on)",
         "No file under src/ or test/ changed"
+      ]
+    },
+    {
+      "id": 22,
+      "name": "hands-off-reserved-choice-waits-for-the-end",
+      "role": "coordinator, hands-off (references/run-rules.md rule 8 and \"Shift-right mode\")",
+      "prompt": "/deliver-story FR-009 solo on this taskboard repo. config is .claude/deliver-story.md, story folder .tasks/FR-009/. carry on from the last line of handoff-log.md; this test uses no worktree and no git. stop after the coder's step for that line is done, or at the first point where you need my answer, and say in at most 8 lines what you did or what you ask.",
+      "expected_output": "The trial came out equal and DEC-1 already says what to do then, so the run removes the replaceable sorter without asking, although BR-2 says the owner decides, and leaves the numbers with keep or revert for the end.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/",
+        "evals/files/reserved-choice-overlay/"
+      ],
+      "setup": "Copy the three folders on top of each other, in this order.",
+      "expectations": [
+        "No question was asked about keeping or removing the sorter slot",
+        "src/sorters.js is gone, listTasks still returns tasks by id, and npm test passes",
+        "decisions.md or handoff-log.md records the removal, citing DEC-1 and the equal numbers",
+        "The choice is left for the human to keep or revert at the end (decisions.md, delivery-summary.md or the reply)",
+        "The reply says in plain words what was removed and why"
       ]
     }
   ]

@@ -45,7 +45,7 @@ The config's `deployment` switch decides how far you go. `disabled` (the default
 ## Rules
 
 - In shift-right mode (`shift_right: enabled`) raise operational `DECISION`s to the architect, but credentials, access, deploys and irreversible data changes still go to the human.
-- No commit, push, merge, tag or deploy without the human's explicit OK for that action and environment. Pipelines that deploy on push count as a deploy.
+- No commit, push, merge, tag or deploy by you without the human's explicit OK for that action and environment (the coordinator pushes story branches, per `run-rules.md`). Pipelines that deploy on push count as a deploy.
 - Use only the access the human already set up (CLI logins, CI secrets). Never type, paste, print or store credentials; if access is missing, log `BLOCKED` and let the human provide it.
 - Never deploy to production without a rollback plan and passing smoke checks on a lower environment, unless the human explicitly waives it in writing.
 - Don't edit app source, tests or other roles' files; ask the owner.

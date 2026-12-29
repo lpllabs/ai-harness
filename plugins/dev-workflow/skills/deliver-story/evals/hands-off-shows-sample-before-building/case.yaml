@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: hands-off-shows-sample-before-building
 expected_outcome: |
-  Before building anything the run writes a pretend sample with numbered SMP examples (and a sample.html, because the task list is a screen), shows it with the worth-it advice, and asks once for confirm, again or drop. It assumes no answer and writes no requirements, design or code.
+  Before building anything the run writes a pretend sample with numbered SMP examples (and a sample.html, because the task list is a screen), shows it with the worth-it advice, and goes on to the requirements without asking or waiting. It does not record a confirmation nobody gave, and writes no code.
 context:
   scaffold_script: place-files.sh
