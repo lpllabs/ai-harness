@@ -5,10 +5,11 @@ Usage: check_gate.py <code-ready|all-passed|delivered|commit> <story_folder> [--
 Run it before logging the matching handoff line (commit: before each commit); a failing gate means don't go on.
   code-ready  plan and log exist, the testing plan exists when a tester is in scope and names every AC-n and BR-n
               of requirements.md, --cmd is given and passes,
+              every SMP-n of a confirmed sample.md has a case in testing-plan.md,
               every part P-n in design.md has "P-n removal check: PASS" in coder-log.md
   all-passed  no open bug; every case of testing-plan.md (but the baseline T-0) has a result in test-report.md;
               each case's latest result is PASS, or SKIPPED or WAIVED with a reason in the notes cell
-  delivered   all-passed checks, no open decision, a summary that names every RK-n risk logged, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
+  delivered   all-passed checks, no open decision, a summary that names every RK-n risk logged and every V-n view of design.md, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
               RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
   commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
 """
@@ -67,6 +68,8 @@ def check(gate, folder, cmd=None, docs=None):
             plan = read(folder, "testing-plan.md") or ""
             missing = sorted({i for i in re.findall(r"\b(?:AC|BR)-\d+\b", read(folder, "requirements.md") or "")
                               if not re.search(rf"\b{i}\b", plan)}, key=lambda i: (i[:2], int(i[3:])))
+            if re.search(r"Status:\s*confirmed", read(folder, "sample.md") or ""):
+                missing += [i for i in dict.fromkeys(re.findall(r"\bSMP-\d+\b", read(folder, "sample.md"))) if not re.search(rf"\b{i}\b", plan)]
             if missing:
                 fails.append("testing-plan.md has no case for: " + ", ".join(missing))
         if not cmd:
@@ -106,6 +109,10 @@ def check(gate, folder, cmd=None, docs=None):
                       if not re.search(rf"\b{k}\b", read(folder, "delivery-summary.md") or "")]
             if hidden:
                 fails.append("risks logged but not in delivery-summary.md: " + ", ".join(hidden))
+            undrawn = [r[0] for r in rows(read(folder, "design.md") or "", "| V-") if len(r) > 1 and r[1]
+                       and not re.search(rf"\b{r[0]}\b", read(folder, "delivery-summary.md") or "")]
+            if undrawn:
+                fails.append("design views not drawn as built in delivery-summary.md: " + ", ".join(undrawn))
             ev = events(read(folder, "handoff-log.md") or "")
             code = last(ev, *CODE_EVENTS)
             need = ["DESIGN-OK final"]

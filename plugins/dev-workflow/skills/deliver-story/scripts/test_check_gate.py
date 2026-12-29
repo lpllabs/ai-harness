@@ -76,6 +76,19 @@ class Gate(unittest.TestCase):
                      "requirements.md": "IDs: AC-n\n### AC-1: a\n### AC-10: b\n| BR-2 | rule |\n", "testing-plan.md": "| T-1 | AC-10 |\n"})
         self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md has no case for: AC-1, BR-2"])
 
+    def test_code_ready_needs_a_case_per_confirmed_sample_example(self):
+        f = {"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional"),
+             "testing-plan.md": "| T-1 | SMP-1 |", "sample.md": "- Status: confirmed 2026-01-01\n| SMP-1 | a | b |\n| SMP-2 | c | d |\n"}
+        self.assertEqual(check("code-ready", story(**f), "true"), ["testing-plan.md has no case for: SMP-2"])
+        f["sample.md"] = f["sample.md"].replace("confirmed", "shown")  # not confirmed: not a yardstick yet
+        self.assertEqual(check("code-ready", story(**f), "true"), [])
+
+    def test_delivered_needs_design_views_drawn_as_built(self):
+        design = "| ID | View | Why |\n|---|---|---|\n| V-1 | order flow | carries the idea |\n| V-2 | | |\n"
+        self.assertEqual(check("delivered", full(**{"design.md": design})),
+                         ["design views not drawn as built in delivery-summary.md: V-1"])
+        self.assertEqual(check("delivered", full(**{"design.md": design, "delivery-summary.md": "V-1 as built"})), [])
+
     def test_delivered_needs_logged_risks_in_summary(self):
         log = LOG.replace("2026-01-01T00:01Z", "2026-01-01T00:00Z [S-1] RISK RK-1: existing test edited\n2026-01-01T00:01Z")
         self.assertEqual(check("delivered", full(**{"handoff-log.md": log})), ["risks logged but not in delivery-summary.md: RK-1"])

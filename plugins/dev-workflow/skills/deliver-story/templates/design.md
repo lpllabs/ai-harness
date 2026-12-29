@@ -29,7 +29,11 @@ Chosen: A, because … (ADR-… if significant)
 
 ## Approach
 
-Architecture views that carry information for this story (Mermaid): C4 context/container/component as needed, UML sequence for the main flow, class or state diagram when the model changes.
+The few views that carry the idea of this story (Mermaid), chosen for this story and not from a fixed list: a flow, a transaction boundary, a data model, a state machine, a pattern, or whatever shows the idea best. At the final review each one is drawn again from the final code and compared (`run-rules.md`, "Views").
+
+| ID | View | Why this view carries the idea |
+|---|---|---|
+| V-1 | | |
 
 ```mermaid
 sequenceDiagram
