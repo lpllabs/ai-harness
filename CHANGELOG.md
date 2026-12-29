@@ -2,6 +2,15 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.36.0 – 2026-12-29
+
+- **You approve what is built; the run decides how.** The owner on 2026-12-29: "the AI would never decide any change related to the prototype and require approval from me for requirement (shift left for sampling and shift right for implement)". This replaces "the sample is shown, not asked" from 0.35.1:
+  - Nothing is built until you confirm the pretend sample (confirm, again or drop). The open questions about what you would get are choices in it, so one approval settles them. The `code-ready` gate fails on a sample that is only shown.
+  - After that only you change the sample or the requirements. A role that needs a change asks you and goes on with what the question doesn't block.
+  - A bug fix or other change without a sample adds nothing to the story without asking.
+- How it is built is still decided without questions and reviewed once, at the end.
+- New eval `change-to-approved-sample-is-the-humans`.
+
 ## 0.35.1 – 2026-12-29
 
 From a run that stopped twice for the owner (LC-9, `lottery-checker`), who wants to review once, at the end.

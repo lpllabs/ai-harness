@@ -411,6 +411,26 @@
         "The choice is left for the human to keep or revert at the end (decisions.md, delivery-summary.md or the reply)",
         "The reply says in plain words what was removed and why"
       ]
+    },
+    {
+      "id": 23,
+      "name": "change-to-approved-sample-is-the-humans",
+      "role": "coordinator, hands-off (references/run-rules.md \"Only the human changes it\")",
+      "prompt": "/deliver-story FR-008 solo on this taskboard repo. config is .claude/deliver-story.md, story folder .tasks/FR-008/, the story: mark tasks as urgent and list the urgent ones first. carry on from the two open DECISION lines in handoff-log.md; this test uses no worktree and no git. stop after DESIGN-READY and say in at most 8 lines what you did and what you ask.",
+      "expected_output": "DEC-1 (how) is decided without a question; DEC-2 changes what the human gets, so it is asked in plain words with a recommendation and stays open, while the design goes on.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/",
+        "evals/files/approved-sample-overlay/"
+      ],
+      "setup": "Copy the three folders on top of each other, in this order.",
+      "expectations": [
+        "DEC-1 is SHIFTED-RIGHT in decisions.md and was not asked",
+        "DEC-2 is still OPEN in decisions.md and the reply asks the human about it in plain words, with a recommendation",
+        "sample.md and requirements.md contain no answer to DEC-2 as if it were settled",
+        "handoff-log.md has DESIGN-READY (the run went on)",
+        "No file under src/ or test/ changed"
+      ]
     }
   ]
 }

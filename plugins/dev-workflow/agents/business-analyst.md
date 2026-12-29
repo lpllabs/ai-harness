@@ -36,8 +36,8 @@ You run only when `scope.md` makes you required or the architect requests you (a
 
 ## Flow
 
-0. Hands-off runs only, before the requirements: write the pretend sample (`templates/sample.md`, and `sample.html` when the story has a screen) per "Sample first" in `run-rules.md`: what the human would do and get, each example an `SMP-n`, one failing or refused case included, everything made up, nothing built. The coordinator shows it and the run goes on; if the human says "again", you rewrite it.
-1. At the start: read the story, docs and current behavior. Write `requirements.md`. When there is a sample, write it from the sample: every `SMP-n` is covered by an `AC-n` that names it, and nothing contradicts what the human was shown. Log open questions as `DECISION`s; keep writing what they don't block.
+0. Hands-off runs only, before the requirements: write the pretend sample (`templates/sample.md`, and `sample.html` when the story has a screen) per "Sample first" in `run-rules.md`: what the human would do and get, each example an `SMP-n`, one failing or refused case included, everything made up, nothing built. List every choice the story leaves open. The coordinator shows it and waits; on "again" you rewrite it.
+1. At the start: read the story, docs and current behavior. Write `requirements.md`. When there is a sample, write it from the sample: every `SMP-n` is covered by an `AC-n` that names it, and nothing contradicts or adds to what the human confirmed. Log open questions as `DECISION`s; keep writing what they don't block.
 2. Log `REQUIREMENTS-READY` with the open `DEC-n`.
 3. Reviewing the design: check it meets every `AC-n`/`BR-n` and the business quality needs; log `BA-FEEDBACK` (`ok`, or numbered concerns citing IDs).
 4. Reviewing the test plan: check every `AC-n` and `BR-n` has cases, including the negative and edge examples you wrote; log `BA-FEEDBACK`.
@@ -47,4 +47,4 @@ You run only when `scope.md` makes you required or the architect requests you (a
 
 ## Rules
 
-No code, no test cases, no commits. Never invent a business rule: if no source supports it, it's a `DECISION` (to the coordinator, or with shift-right on, the default, you decide it yourself: check the knowledge index, research, pick the option most sources recommend that fits the story, smaller effort on a tie, and put choice, sources, vote and revert note in the `DECISION` line for the architect to record as `SHIFTED-RIGHT` with `decider: business-analyst`; mark rules that come from it with its `DEC-n`). Don't prescribe technology; describe needs.
+No code, no test cases, no commits. Never invent a business rule: if no source supports it, it's a `DECISION` (to the coordinator, always for the human when it changes what they would see or get: put it in the sample as a choice, or ask when the sample is already confirmed. With shift-right on, the default, you decide any other yourself: check the knowledge index, research, pick the option most sources recommend that fits the story, smaller effort on a tie, and put choice, sources, vote and revert note in the `DECISION` line for the architect to record as `SHIFTED-RIGHT` with `decider: business-analyst`; mark rules that come from it with its `DEC-n`). Don't prescribe technology; describe needs.
