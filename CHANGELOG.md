@@ -2,6 +2,14 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.36.1 – 2026-12-29
+
+Three gaps a full test run on 0.36.0 showed:
+
+- A slip or contradiction in the confirmed sample is told to you: asked when it changes what gets built, otherwise reported as a risk. Before you see a sample, its examples are checked against each other.
+- Every risk is said in chat when it is logged. Gaps visible at the start (no pull requests, no CI, a blocked site) are reported at the start.
+- A project without pull requests: "keep" means you merge, and the run gives you the exact commands. It still never merges into or pushes `main`/`master` itself.
+
 ## 0.36.0 – 2026-12-29
 
 - **You approve what is built; the run decides how.** The owner on 2026-12-29: "the AI would never decide any change related to the prototype and require approval from me for requirement (shift left for sampling and shift right for implement)". This replaces "the sample is shown, not asked" from 0.35.1:
