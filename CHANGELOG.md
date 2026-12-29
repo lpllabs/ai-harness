@@ -6,6 +6,11 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 
 - **A deliver-story run stays in force until it is finished.** Before, a message in the middle ("change the prototype", "this doesn't work") was often handled as a separate request and the workflow was forgotten. Now starting the skill opens the run, a new hook (`hooks/workflow_reminder.py`) ties every later message to it, and Claude marks the run finished when it is closed or dropped, or when you say to leave the workflow.
 - New section "When the human speaks mid-run" in `run-rules.md`: where a sample change, a bug, another way to build it, or work outside the story goes.
+- **You see every decision the run took, at the end.** In `lottery-checker` LC-11 the owner asked to "train AI on that"; the run decided to train no model, wrote it in `decisions.md`, and the pull request only named that file. The owner on 2026-12-29: "ask to me to review open decision at the end. Or at least record in to report then I can review." Now:
+  - The decisions are listed in chat and in the pull request text, one plain line each, not as a link. The `delivered` gate fails on a decision the delivery summary doesn't name.
+  - A decision against your own words is marked so, reported at once and shown first.
+  - What the run picks to meet your answer (which model, library or service) is recorded as its decision, not as yours.
+  - Decisions you have not reviewed go to the backlog.
 
 ## 0.36.0 – 2026-12-29
 

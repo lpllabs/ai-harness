@@ -9,7 +9,7 @@ Run it before logging the matching handoff line (commit: before each commit); a 
               every part P-n in design.md has "P-n removal check: PASS" in coder-log.md
   all-passed  no open bug; every case of testing-plan.md (but the baseline T-0) has a result in test-report.md;
               each case's latest result is PASS, or SKIPPED or WAIVED with a reason in the notes cell
-  delivered   all-passed checks, no open decision, a summary that names every RK-n risk logged and every V-n view of design.md, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
+  delivered   all-passed checks, no open decision, a summary that names every DEC-n the human did not settle, every RK-n risk logged and every V-n view of design.md, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
               RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
   commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
 """
@@ -18,6 +18,7 @@ from pathlib import Path
 
 BUG_OPEN = {"open", "fixed", "reopened"}  # fixed-verified/closed/rejected/deferred are settled
 CASE_OK = {"pass", "skipped", "waived"}
+DEC_SETTLED = ("ANSWERED", "CONFIRMED", "REVERTED", "OPEN")  # OPEN fails on its own
 CODE_EVENTS = ("CODE-READY", "FIXED-RETEST")
 
 
@@ -105,8 +106,14 @@ def check(gate, folder, cmd=None, docs=None):
             open_decs = [r[0] for r in rows(dec, "| DEC-") if len(r) > 3 and r[3] == "OPEN"]
             if open_decs:
                 fails.append("open decisions: " + ", ".join(open_decs))
-            if not (read(folder, "delivery-summary.md") or "").strip():
+            summary = read(folder, "delivery-summary.md") or ""
+            if not summary.strip():
                 fails.append("delivery-summary.md missing or empty")
+            # a row without a known status counts as not reviewed
+            unseen = [r[0] for r in rows(dec, "| DEC-") if len(r) > 1 and r[1]
+                      and not any(c.strip("`* ").startswith(DEC_SETTLED) for c in r[1:]) and not re.search(rf"\b{re.escape(r[0])}\b", summary)]
+            if unseen:
+                fails.append("decisions the human has not reviewed, not in delivery-summary.md: " + ", ".join(unseen))
             hidden = [k for k in dict.fromkeys(re.findall(r"\] RISK (RK-\d+)", read(folder, "handoff-log.md") or ""))
                       if not re.search(rf"\b{k}\b", read(folder, "delivery-summary.md") or "")]
             if hidden:

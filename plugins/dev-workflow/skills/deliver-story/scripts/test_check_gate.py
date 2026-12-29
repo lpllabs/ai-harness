@@ -20,7 +20,7 @@ def story(**files):
 
 def full(**over):
     f = {"scope.md": SCOPE.format("required", "required", "required"), "bugs.md": BUGS.format("closed"),
-         "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "s", "test-report.md": REPORT.format("PASS"),
+         "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "DEC-1 keep or revert", "test-report.md": REPORT.format("PASS"),
          "testing-plan.md": "p", "handoff-log.md": LOG, "run-log.md": "r"}
     f.update(over)
     return story(**f)
@@ -87,12 +87,19 @@ class Gate(unittest.TestCase):
         design = "| ID | View | Why |\n|---|---|---|\n| V-1 | order flow | carries the idea |\n| V-2 | | |\n"
         self.assertEqual(check("delivered", full(**{"design.md": design})),
                          ["design views not drawn as built in delivery-summary.md: V-1"])
-        self.assertEqual(check("delivered", full(**{"design.md": design, "delivery-summary.md": "V-1 as built"})), [])
+        self.assertEqual(check("delivered", full(**{"design.md": design, "delivery-summary.md": "DEC-1, V-1 as built"})), [])
 
     def test_delivered_needs_logged_risks_in_summary(self):
         log = LOG.replace("2026-01-01T00:01Z", "2026-01-01T00:00Z [S-1] RISK RK-1: existing test edited\n2026-01-01T00:01Z")
         self.assertEqual(check("delivered", full(**{"handoff-log.md": log})), ["risks logged but not in delivery-summary.md: RK-1"])
-        self.assertEqual(check("delivered", full(**{"handoff-log.md": log, "delivery-summary.md": "| RK-1 | ... |"})), [])
+        self.assertEqual(check("delivered", full(**{"handoff-log.md": log, "delivery-summary.md": "DEC-1\n| RK-1 | ... |"})), [])
+
+    def test_delivered_needs_every_unreviewed_decision_in_summary(self):
+        no_status = "| DEC | Choice | Why |\n|---|---|---|\n| DEC-1 | a | b |\n| DEC-10 | no model is trained | c |\n"
+        self.assertEqual(check("delivered", full(**{"decisions.md": no_status})),
+                         ["decisions the human has not reviewed, not in delivery-summary.md: DEC-10"])
+        for settled in ("ANSWERED", "`CONFIRMED`", "REVERTED"):
+            self.assertEqual(check("delivered", full(**{"decisions.md": DECS.format(settled), "delivery-summary.md": "s"})), [])
 
     def test_delivered(self):
         self.assertEqual(check("delivered", full()), [])

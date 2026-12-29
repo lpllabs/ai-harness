@@ -79,7 +79,7 @@ Findings not reproduced (not fixed): none | finding, what was run.
 
 ## Decisions shifted right (review these)
 
-Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.
+Only when `shift_right: enabled`. One row per decision, no ranges: first those `AGAINST YOUR WORDS`, then the main technology (AI model, library, service), then the rest. The same list goes into the pull request text and the chat. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.
 
 | DEC | Question | Decider and choice | Sources / votes | Effort | Revert affects |
 |---|---|---|---|---|---|
