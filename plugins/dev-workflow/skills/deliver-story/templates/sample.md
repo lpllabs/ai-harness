@@ -19,6 +19,12 @@ Delete these comments when filling it in.
 | SMP-1 | | |
 | SMP-2 | (a case that fails or is refused) | |
 
+## Choices this sample makes for you
+
+The story does not say these; the sample had to pick something to show. Say "again" to change one.
+
+1. <choice>
+
 ## What this sample cannot show
 
 Speed, behavior on real data, what happens when something breaks: <what applies here>. These are checked on the built result.

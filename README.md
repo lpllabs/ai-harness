@@ -76,6 +76,39 @@ The architect and coder always run. DevOps becomes required when a dependency, c
 
 **Hands-off.** Add `hands-off` after the story (or set `shift_right: enabled`) to conduct instead of answer: the run first shows you a pretend sample of the result (worked examples, a screen with made-up data when there is one) with its worth-it advice, and builds only after you confirm it; then it asks nothing on the way, tells you in chat about every risk the moment it finds one (a risky story, an existing test that was changed, a decision without a clear majority, a second fix round, work that grew, a failed check) and goes on, and you review everything once at the end: the delivery summary lists the risks and the decisions to keep or revert, with the idea drawn from the final code so you review that and not the code. The pull requests are already open and CI has run (unless pushing deploys, which still asks), so you say keep, change or drop. It still stops for what only you may decide: credentials, money, irreversible data changes, weaker security. Detail: `shift_right: enabled` (off by default) lets the architect settle open questions itself by research, choosing the option most sources recommend with the least effort; each is marked shifted right for your later review and can be reverted on request. Otherwise decisions and the gates (design approval, merge, and deploy per environment when enabled) go to you; final changes are committed on the story branch, but nothing is merged, pushed or deployed without your OK.
 
+The hands-off workflow as a model: you act in the orange steps, the run does the rest.
+
+```mermaid
+flowchart LR
+  subgraph L["Shift left: confirm WHAT, before anything is built"]
+    direction LR
+    idea(["You: say the idea"]):::you --> advice["Is it worth it?<br/>advice with a score"]
+    advice --> sample["Pretend sample<br/>a screen or worked examples"]
+    sample --> try{{"You: try it"}}:::you
+    try -- again --> sample
+  end
+  subgraph R["Shift right: the run decides HOW"]
+    direction LR
+    decide["Decide and model it<br/>inside the guardrails"] --> build["Build"]
+    build --> check["Check<br/>tests, fresh eyes, guardrails"]
+    check -- bugs --> build
+    check --> hand["Hand over<br/>with the idea drawn from the code"]
+  end
+  try -- confirm --> decide
+  try -- drop --> stop(["Nothing is built"])
+  hand --> review{{"You: review once"}}:::you
+  review -- keep --> merge(["Merge"])
+  review -- change --> decide
+  review -- drop --> closed(["Pull requests closed"])
+  decide -. risk .-> risks["Risk reports<br/>to read, not to answer"]:::risk
+  build -. risk .-> risks
+  check -. risk .-> risks
+  classDef you fill:#ffd8a8,stroke:#e8590c,color:#1b2a41
+  classDef risk fill:#ffe3e3,stroke:#c0392b,color:#1b2a41
+```
+
+The principles behind it, in the owner's words: `plugins/dev-workflow/skills/deliver-story/references/principles.md`.
+
 - Workflow, rules, state machine and a worked example: `plugins/dev-workflow/skills/deliver-story/SKILL.md`
 - Templates (requirements, design, constitution, implementation and testing plans, test report, bugs, plan changes, release plan, messages, delivery summary, knowledge index and entry, per-project config): `plugins/dev-workflow/skills/deliver-story/templates/`
 - Knowledge base: agents read `<tasks>/knowledge/INDEX.md` before researching and reuse entries that haven't expired; new research becomes an entry (expires after 3 months by default, `knowledge_ttl`), and each delivered story adds a summary row. It is committed on the story branch with the change.

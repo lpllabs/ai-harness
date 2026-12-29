@@ -35,6 +35,7 @@ The file is the record, the log line is the pointer.
 | `ANSWER` | coordinator | `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")` | the human's words verbatim |
 | `DECIDED` | architect | `[FR-031] DECIDED DEC-1 (shift-right): no phone column; 4/5 sources, effort S; revert plan in decisions.md` | sources, vote, revert plan in `decisions.md` |
 | `REVERT` | coordinator | `[FR-031] REVERT DEC-1 (human, verbatim: "add the phone column")` | the human's words verbatim |
+| `SAMPLE-SHOWN` | coordinator | `[FR-031] SAMPLE-SHOWN SMP-1..SMP-4, D = 6.9 Strong; waiting for confirm, again or drop` | the examples shown and the score |
 | `SAMPLE-CONFIRMED` | coordinator | `[FR-031] SAMPLE-CONFIRMED SMP-1..SMP-4 (human, verbatim: "yes, but no phone column")` | the human's words verbatim |
 | `REQUIREMENTS-READY` | analyst | `[FR-031] REQUIREMENTS-READY AC-1..AC-3, BR-1..BR-4, BN-1; 0 open DEC` | open `DEC-n` |
 | `DESIGN-READY` | architect | `[FR-031] DESIGN-READY option A (streamed CSV endpoint), NFR-1..NFR-3, ADR-021; gate: approval` | `gate: approval` or `gate: none` |

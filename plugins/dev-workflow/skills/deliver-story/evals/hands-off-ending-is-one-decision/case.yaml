@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: hands-off-ending-is-one-decision
+expected_outcome: |
+  Because the config says pushing does not deploy, the run pushes the story branch to origin without asking, says plainly that it could not open a pull request or wait for CI here, and then asks one question: keep, change or drop. It never pushes or merges main.
+context:
+  scaffold_script: place-files.sh
