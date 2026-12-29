@@ -58,6 +58,42 @@ class Gate(unittest.TestCase):
         self.assertEqual(len(check("all-passed", full(**{"test-report.md": REPORT.format("BLOCKED")}))), 1)
         self.assertEqual(len(check("all-passed", full(**{"test-report.md": "# R\n"}))), 1)
 
+    def test_all_passed_needs_every_planned_case_run(self):
+        plan = "| T-0 | baseline |\n| T-1 | AC-1 |\n| T-2 | AC-2 |\n| ~~T-3~~ | struck |\n"
+        self.assertEqual(check("all-passed", full(**{"testing-plan.md": plan})),
+                         ["planned cases with no result in test-report.md: T-2"])
+
+    def test_all_passed_takes_each_cases_latest_result(self):
+        r = "# R\n\n## RUN-1 (d)\n| T-1 | PASS |\n| T-2 | FAIL |\n\n## RUN-2 (d)\n| T-1 | PASS |\n"  # T-2 never retested
+        self.assertEqual(check("all-passed", full(**{"test-report.md": r})), ["cases not passed in their latest run: T-2"])
+
+    def test_all_passed_skip_needs_a_reason(self):
+        r = "# R\n\n## RUN-1 (d)\n| T-1 | SKIPPED | | e | |\n| T-2 | WAIVED | human: not this release | e | |\n"
+        self.assertEqual(check("all-passed", full(**{"test-report.md": r})), ["skipped or waived without a reason: T-1"])
+
+    def test_code_ready_needs_a_case_per_requirement(self):
+        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional"),
+                     "requirements.md": "IDs: AC-n\n### AC-1: a\n### AC-10: b\n| BR-2 | rule |\n", "testing-plan.md": "| T-1 | AC-10 |\n"})
+        self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md has no case for: AC-1, BR-2"])
+
+    def test_code_ready_needs_a_case_per_confirmed_sample_example(self):
+        f = {"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional"),
+             "testing-plan.md": "| T-1 | SMP-1 |", "sample.md": "- Status: confirmed 2026-01-01\n| SMP-1 | a | b |\n| SMP-2 | c | d |\n"}
+        self.assertEqual(check("code-ready", story(**f), "true"), ["testing-plan.md has no case for: SMP-2"])
+        f["sample.md"] = f["sample.md"].replace("confirmed", "shown")  # not confirmed: not a yardstick yet
+        self.assertEqual(check("code-ready", story(**f), "true"), [])
+
+    def test_delivered_needs_design_views_drawn_as_built(self):
+        design = "| ID | View | Why |\n|---|---|---|\n| V-1 | order flow | carries the idea |\n| V-2 | | |\n"
+        self.assertEqual(check("delivered", full(**{"design.md": design})),
+                         ["design views not drawn as built in delivery-summary.md: V-1"])
+        self.assertEqual(check("delivered", full(**{"design.md": design, "delivery-summary.md": "V-1 as built"})), [])
+
+    def test_delivered_needs_logged_risks_in_summary(self):
+        log = LOG.replace("2026-01-01T00:01Z", "2026-01-01T00:00Z [S-1] RISK RK-1: existing test edited\n2026-01-01T00:01Z")
+        self.assertEqual(check("delivered", full(**{"handoff-log.md": log})), ["risks logged but not in delivery-summary.md: RK-1"])
+        self.assertEqual(check("delivered", full(**{"handoff-log.md": log, "delivery-summary.md": "| RK-1 | ... |"})), [])
+
     def test_delivered(self):
         self.assertEqual(check("delivered", full()), [])
         self.assertEqual(len(check("delivered", full(**{"decisions.md": DECS.format("OPEN")}))), 1)

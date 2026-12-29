@@ -25,6 +25,10 @@ Delete these comments when filling it in.
 
 Only with replaceable parts on: one line per part in `design.md` "Parts": `P-n removal check: PASS`, with the real ID, and the command (`references/replaceable-parts.md`).
 
+## Existing tests changed
+
+Every test that existed before this story and was edited, deleted or skipped: file and test name, what changed, the `AC-n` or `PC-n` that requires it. "none" when none. The reviewer compares this list with the diff.
+
 ## Bug fixes
 
 ### BUG-1 (round 1)

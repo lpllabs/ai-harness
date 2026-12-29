@@ -14,13 +14,13 @@ renewed: []
 
 ## Answer
 
-`npm test` runs `node --test test/`; tests import from `node:test` and `node:assert/strict`, one file per module. No test dependencies.
+`npm test` runs `node --test`; tests import from `node:test` and `node:assert/strict`, one file per module. No test dependencies.
 
 ## Evidence
 
 | Source | Date read | Says |
 |---|---|---|
-| package.json scripts.test | 2026-11-10 | `node --test test/` |
+| package.json scripts.test | 2026-11-10 | `node --test` |
 | test/store.test.js | 2026-11-10 | node:test + assert/strict |
 
 ## Used by

@@ -10,6 +10,22 @@ Delete these comments when filling it in.
 
 **Verdict:** ready to merge and release | ready with waivers | blocked. One sentence on what the change does for users.
 
+## Sample: shown and built
+
+Only when a sample was confirmed (`sample.md`). One row per `SMP-n`; "none" under differences when the built result matches.
+
+| SMP | Built as shown? | Difference (and its BUG-n or RK-n) |
+|---|---|---|
+| SMP-1 | yes | |
+
+## As built: the idea in pictures
+
+One Mermaid view per `V-n` of `design.md`, drawn from the final code, each element with its `file:line`. Mark every difference from the design's view and name its `RK-n`.
+
+| V | Same as designed? | Difference (RK-n) |
+|---|---|---|
+| V-1 | yes | |
+
 ## Business acceptance (analyst)
 
 | AC / BR | Met? | Proven by |
@@ -51,6 +67,16 @@ Strategy, environments, release checks, rollback summary: see `release-plan.md`.
 
 DEC-n: question → answer (date).
 
+## Risks reported (review these)
+
+Every `RK-n` from `handoff-log.md`, already said in chat when it was found. "none" when none.
+
+| RK | Risk | Evidence | What the run did | Still open? |
+|---|---|---|---|---|
+| RK-n | | | | |
+
+Findings not reproduced (not fixed): none | finding, what was run.
+
 ## Decisions shifted right (review these)
 
 Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.
@@ -73,6 +99,6 @@ Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; d
 
 ## Next steps for the human
 
-1. Review the diff and say whether to push and open pull requests (title: `<type>(<scope>): <summary> (<STORY>)`); once CI is green, say merge. The default branch is never pushed directly.
+1. Hands-off: the pull requests are open and CI has run; try the result and say keep, change or drop. Otherwise: review the diff and say whether to push and open pull requests (title: `<type>(<scope>): <summary> (<STORY>)`); once CI is green, say merge. The default branch is never pushed directly.
 2. Only if the config has `deployment: enabled`: send `DEPLOY-GO <env>` through the coordinator for each environment, staging first. Otherwise deploy with your own process using `release-plan.md`.
 3. Follow-ups out of scope; open risks (R-n); what to watch after release.

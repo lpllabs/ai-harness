@@ -2,6 +2,26 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.35.0 – 2026-12-29
+
+From a research pass on working with coding agents (sources added to `deliver-story/references/sources.md`).
+
+- deliver-story has a hands-off run: `/deliver-story <story> hands-off` (or `shift_right: enabled`). It asks about what before anything is built and decides the how alone:
+  - **Sample first.** You try a pretend sample (worked examples, and a screen with made-up data when the story has one) next to the worth-it score, and say confirm, again or drop. The score is advice; the run never drops a story by itself. The confirmed sample is the yardstick: requirements are written from it and the `code-ready` gate needs a test case for every `SMP-n`. Bug fixes and changes you could not see in a sample skip it.
+  - **Then no questions.** Every risk met is logged as `RISK RK-n` (one risk per line), said in chat when it is found, and listed in the delivery summary; the `delivered` gate fails on a logged risk that the summary leaves out.
+  - **One decision at the end.** When the config says `deploy on push? no`, the run pushes the story branches, opens the pull requests and waits for CI without asking, then asks once: keep (merge), change (it first says what the run has cost) or drop. Known risk, accepted by the owner on 2026-12-29 ("Option B"): story branches reach the remote before a human has looked at them; when pushing deploys, or the config does not say, the push still asks. Merge, tag, deploy, credentials, money, irreversible data and security still wait for the human.
+- You review the idea, not the code: the architect picks the few views that carry a story's idea (`V-n` in `design.md`, no fixed list), and at the final review they are drawn again from the final code with `file:line` under "As built" in the delivery summary, differences marked and reported as risks. The `delivered` gate fails on a view the summary leaves out.
+- New skill `dev-workflow:front-desk`: one session you talk to while your other Claude Code sessions do the work. It shows which sessions wait for you and switches you to the one a piece of work lives in, where you talk directly; the keyword "front desk" in any session brings you back. Tested on 2026-12-29: finding the right session works, and the keyword in a working session returned the front desk's link. Two things do not work and the skill says so: a session cannot move your screen or a voice call to another session (the app refused), and passing your words to a session through the front desk fails, because the session holds back anything that arrives through another session, even a one-line file edit, until you confirm it there. So the switch is one click on a link.
+- A third round ran five older tests and one full hands-off run (sample confirmed, built, tested, pushed, one decision at the end) with the new skill: 34 of 39 checks, the full run 8 of 8. None of the five misses is in the new steps: the test project's `npm test` was broken on Node 22 (fixed: `node --test`), two checks cannot be judged without a transcript or are worded more strictly than the skill's own log format, and one run correctly left an irreversible deletion to the human, which keeps the `delivered` gate closed.
+- The owner's principles behind hands-off, in the owner's words, are in `deliver-story/references/principles.md`; the README has the workflow as one diagram.
+- Three test cases for hands-off (`evals/hands-off-*`), run with the new and the previous skill: new 16 of 16 checks, previous 4 of 16 (one run each, so a signal, not a measurement). The runs led to three fixes: the final question carries the decisions and risks it asks about, the sample lists the choices it made that the story does not state, and showing the sample is logged (`SAMPLE-SHOWN`).
+- The `all-passed` gate was passing a story whose planned cases never ran. It now needs a result for every case of the testing plan, takes each case's latest result across runs (a failed case that was never retested fails), and needs a reason for a skipped or waived case. The `code-ready` gate needs a case for every `AC-n` and `BR-n`.
+- The coder may not edit, delete or skip an existing test to make it pass; a changed one is listed in `coder-log.md` and the reviewer compares that list with the diff.
+- A review finding is reproduced before it is fixed; one that does not reproduce is recorded, not fixed.
+- Tests run again after the final rebase when it brought new commits. The overlap check for parallel stories also looks at shared interfaces, not only shared files.
+- `run-log.md` counts what the hybrid subagents found and their false alarms, to judge the extra tokens.
+- New eval `hands-off-reports-risk-and-goes-on`.
+
 ## 0.34.0 – 2026-12-25
 
 - `check-architecture` has a fixed part (at least 60% of the effort) and a short research part (at most three questions, two pages each). The fixed part is 88 criteria in `deliver-story/references/standards.md`, each with a fixed severity and links to the published pages (OWASP, AWS Well-Architected, Google, Microsoft, Zalando, PostgreSQL, GitLab, OpenSSF, SLSA, Kubernetes, twelve-factor, WCAG).

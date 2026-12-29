@@ -27,11 +27,11 @@ Before the app is started for the first time, pick a free port per service (`lso
 
 ## 4. Check for overlap early
 
-At Step 1 list the other active runs (`git worktree list`, folders in `worktrees_dir`). If another run's `design.md` or branch diff touches files this story will change, record it in `scope.md` ("Overlaps") and tell the human in the scope question; suggest running them in order. Disjoint stories need no coordination.
+At Step 1 list the other active runs (`git worktree list`, folders in `worktrees_dir`). If another run's `design.md` or branch diff touches files this story will change, or something this story calls or changes without sharing a file (an exported function, an API route, a table or column, a config key, an event), record it in `scope.md` ("Overlaps") and tell the human in the scope question; suggest running them in order. Disjoint stories need no coordination.
 
 ## 5. After Gate 2
 
-Never merge into or push the default branch locally: CI must run on the pull request, before the merge. Two asks, each recorded verbatim in `run-log.md`:
+Never merge into or push the default branch locally: CI must run on the pull request, before the merge. Two asks, each recorded verbatim in `run-log.md` (in a hands-off run the first is not asked when the config says `deploy on push? no`, and the second becomes keep, change or drop; SKILL.md Step 2.4):
 
 1. **"Push the story branches and open pull requests?"** On yes, for each repo (code repos first, docs repo last): `git push -u origin <story_branch>` (the branch was rebased in §3; rebase once more if the default branch moved, and stop and ask on a conflict), then `gh pr create --base <default branch> --head <story_branch>` with the delivery summary's title and body. The docs PR body links the code PRs. Wait for CI on each PR (`gh pr checks <pr> --watch`) and report each result with its link. On a red run, follow "Changes at Gate 2" in `run-rules.md` on the story branch, push the new commits and wait again.
 2. **"Merge the pull requests?"**, asked only when every PR is green. On yes, for each repo (code first, docs last): `gh pr merge <pr>` with the repo's usual method (never `--auto` unless the human asks), then in the main checkout `git switch <default branch>` if needed and `git pull --ff-only`, then `git worktree remove <worktree>` and `git branch -d <story_branch>`. Use `-d`, never `-D`, so an unmerged branch is kept; if `-d` refuses because the PR was squashed, check the PR shows merged, then use `-D`.

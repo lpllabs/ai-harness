@@ -35,6 +35,8 @@ The file is the record, the log line is the pointer.
 | `ANSWER` | coordinator | `[FR-031] ANSWER DEC-1: no phone column (human, verbatim: "no phone")` | the human's words verbatim |
 | `DECIDED` | architect | `[FR-031] DECIDED DEC-1 (shift-right): no phone column; 4/5 sources, effort S; revert plan in decisions.md` | sources, vote, revert plan in `decisions.md` |
 | `REVERT` | coordinator | `[FR-031] REVERT DEC-1 (human, verbatim: "add the phone column")` | the human's words verbatim |
+| `SAMPLE-SHOWN` | coordinator | `[FR-031] SAMPLE-SHOWN SMP-1..SMP-4, D = 6.9 Strong; waiting for confirm, again or drop` | the examples shown and the score |
+| `SAMPLE-CONFIRMED` | coordinator | `[FR-031] SAMPLE-CONFIRMED SMP-1..SMP-4 (human, verbatim: "yes, but no phone column")` | the human's words verbatim |
 | `REQUIREMENTS-READY` | analyst | `[FR-031] REQUIREMENTS-READY AC-1..AC-3, BR-1..BR-4, BN-1; 0 open DEC` | open `DEC-n` |
 | `DESIGN-READY` | architect | `[FR-031] DESIGN-READY option A (streamed CSV endpoint), NFR-1..NFR-3, ADR-021; gate: approval` | `gate: approval` or `gate: none` |
 | `BA-FEEDBACK` | analyst | `[FR-031] BA-FEEDBACK design ok; testing plan misses BR-3 (archived requests excluded)` | `concerns:` numbered, citing IDs |
@@ -53,6 +55,7 @@ The file is the record, the log line is the pointer.
 | `ALL-PASSED` | tester | `[FR-031] ALL-PASSED RUN-2: T-0..T-10 PASS, X-1 done, BUG-1 closed, 0 open` | `runs:`, `waived:` |
 | `ACCEPTED` / `REJECTED` | analyst | `[FR-031] ACCEPTED AC-1..AC-3 and BR-1..BR-4 met as a staff user would expect` | reasons citing AC/BR if rejected |
 | `RELEASE-READY` | devops | `[FR-031] RELEASE-READY build, scans, migration dry run pass; strategy rolling; rollback RB-1..RB-2` | `checks:`, `envs:` |
+| `RISK` | coordinator | `[FR-031] RISK RK-1: existing test export.spec.ts edited to pass; evidence: coder-log.md, git diff; done: reverted the edit, fixed the code` | `evidence:`, `done:`; also said in chat at once |
 | `BLOCKED` | any | `[FR-031] BLOCKED BUG-2 reopened 3 times (limit 3); need human: accept, descope T-6, or redesign` | `reason:`, `options:`, `counts:` |
 | `SYNC-MISMATCH` | any | `[FR-031] SYNC-MISMATCH TEST-FAILED RUN-2 says open BUG-2,BUG-5; bugs.md shows BUG-2,BUG-4; acting on bugs.md` | `message:`, `file:`, `difference:` |
 | `LEARNED` | any role | `[FR-031] LEARNED K:express-streaming-responses renewed how to stream large responses in Express 5` | entry path; new / renewed / superseded |

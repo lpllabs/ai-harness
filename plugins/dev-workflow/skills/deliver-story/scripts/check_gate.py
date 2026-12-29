@@ -3,10 +3,13 @@
 
 Usage: check_gate.py <code-ready|all-passed|delivered|commit> <story_folder> [--cmd "<unit test command>"] [--docs <docs dir>]
 Run it before logging the matching handoff line (commit: before each commit); a failing gate means don't go on.
-  code-ready  plan and log exist, the testing plan exists when a tester is in scope, --cmd is given and passes,
+  code-ready  plan and log exist, the testing plan exists when a tester is in scope and names every AC-n and BR-n
+              of requirements.md, --cmd is given and passes,
+              every SMP-n of a confirmed sample.md has a case in testing-plan.md,
               every part P-n in design.md has "P-n removal check: PASS" in coder-log.md
-  all-passed  no open bug; the last RUN in test-report.md has no FAIL or BLOCKED case
-  delivered   all-passed checks, no open decision, a summary, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
+  all-passed  no open bug; every case of testing-plan.md (but the baseline T-0) has a result in test-report.md;
+              each case's latest result is PASS, or SKIPPED or WAIVED with a reason in the notes cell
+  delivered   all-passed checks, no open decision, a summary that names every RK-n risk logged and every V-n view of design.md, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
               RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
   commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
 """
@@ -61,6 +64,14 @@ def check(gate, folder, cmd=None, docs=None):
         for r in rows(read(folder, "design.md") or "", "| P-"):
             if len(r) > 1 and r[1] and not re.search(rf"\b{re.escape(r[0])} removal check: PASS\b", log):
                 fails.append(f"{r[0]} has no `{r[0]} removal check: PASS` in coder-log.md")
+        if tester:
+            plan = read(folder, "testing-plan.md") or ""
+            missing = sorted({i for i in re.findall(r"\b(?:AC|BR)-\d+\b", read(folder, "requirements.md") or "")
+                              if not re.search(rf"\b{i}\b", plan)}, key=lambda i: (i[:2], int(i[3:])))
+            if re.search(r"Status:\s*confirmed", read(folder, "sample.md") or ""):
+                missing += [i for i in dict.fromkeys(re.findall(r"\bSMP-\d+\b", read(folder, "sample.md"))) if not re.search(rf"\b{i}\b", plan)]
+            if missing:
+                fails.append("testing-plan.md has no case for: " + ", ".join(missing))
         if not cmd:
             fails.append("no --cmd given: the unit tests were not run")
         else:
@@ -75,9 +86,18 @@ def check(gate, folder, cmd=None, docs=None):
             if not runs:
                 fails.append("test-report.md has no RUN")
             else:
-                bad = [r[0] for r in rows(runs[-1], "| ") if re.match(r"[TX]-\d", r[0]) and len(r) > 1 and r[1].lower() not in CASE_OK]
+                latest = {}  # a retest RUN holds only the changed cases, so take each case's latest result
+                for run in runs:
+                    latest.update({r[0]: r for r in rows(run, "| ") if re.match(r"[TX]-\d", r[0]) and len(r) > 1})
+                bad = [c for c, r in latest.items() if r[1].lower() not in CASE_OK]
                 if bad:
-                    fails.append(f"RUN-{runs[-1].split()[0]} has cases not passed: " + ", ".join(bad))
+                    fails.append("cases not passed in their latest run: " + ", ".join(bad))
+                bare = [c for c, r in latest.items() if r[1].lower() in ("skipped", "waived") and not "".join(r[2:3])]
+                if bare:
+                    fails.append("skipped or waived without a reason: " + ", ".join(bare))
+                never = [r[0] for r in rows(read(folder, "testing-plan.md") or "", "| T-") if r[0] != "T-0" and r[0] not in latest]
+                if never:
+                    fails.append("planned cases with no result in test-report.md: " + ", ".join(never))
         if gate != "all-passed":
             dec = read(folder, "decisions.md") or ""
             open_decs = [r[0] for r in rows(dec, "| DEC-") if len(r) > 3 and r[3] == "OPEN"]
@@ -85,6 +105,14 @@ def check(gate, folder, cmd=None, docs=None):
                 fails.append("open decisions: " + ", ".join(open_decs))
             if not (read(folder, "delivery-summary.md") or "").strip():
                 fails.append("delivery-summary.md missing or empty")
+            hidden = [k for k in dict.fromkeys(re.findall(r"\] RISK (RK-\d+)", read(folder, "handoff-log.md") or ""))
+                      if not re.search(rf"\b{k}\b", read(folder, "delivery-summary.md") or "")]
+            if hidden:
+                fails.append("risks logged but not in delivery-summary.md: " + ", ".join(hidden))
+            undrawn = [r[0] for r in rows(read(folder, "design.md") or "", "| V-") if len(r) > 1 and r[1]
+                       and not re.search(rf"\b{r[0]}\b", read(folder, "delivery-summary.md") or "")]
+            if undrawn:
+                fails.append("design views not drawn as built in delivery-summary.md: " + ", ".join(undrawn))
             ev = events(read(folder, "handoff-log.md") or "")
             code = last(ev, *CODE_EVENTS)
             need = ["DESIGN-OK final"]
