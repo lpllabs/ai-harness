@@ -80,8 +80,8 @@ class Gate(unittest.TestCase):
         f = {"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional"),
              "testing-plan.md": "| T-1 | SMP-1 |", "sample.md": "- Status: confirmed 2026-01-01\n| SMP-1 | a | b |\n| SMP-2 | c | d |\n"}
         self.assertEqual(check("code-ready", story(**f), "true"), ["testing-plan.md has no case for: SMP-2"])
-        f["sample.md"] = f["sample.md"].replace("confirmed", "dropped")  # dropped: not a yardstick
-        self.assertEqual(check("code-ready", story(**f), "true"), [])
+        f["sample.md"] = f["sample.md"].replace("confirmed", "shown")
+        self.assertEqual(check("code-ready", story(**f), "true"), ["sample.md is shown but not confirmed by the human"])
 
     def test_delivered_needs_design_views_drawn_as_built(self):
         design = "| ID | View | Why |\n|---|---|---|\n| V-1 | order flow | carries the idea |\n| V-2 | | |\n"
