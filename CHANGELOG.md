@@ -2,6 +2,18 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.35.1 – 2026-12-29
+
+From a run that stopped twice for the owner (LC-9, `lottery-checker`), who wants to review once, at the end.
+
+- **Hands-off is now the default** (`shift_right: enabled`, also when the config doesn't mention it). The owner on 2026-12-29: "We decide we enable we enable the shift right." "As default." `shift_right: disabled` turns it off; a project whose config already says `disabled` stays off until that line is changed. Known risks: a wrong choice is seen only at the end and can cost a redo; and where the config says `deploy on push? no`, story branches are pushed and pull requests opened without asking. Merge, deploy, money, access, irreversible data and security still wait for the human.
+- **The pretend sample is shown, not asked.** The run shows it with the worth-it score and goes on; you can still say stop or what to change. It stays the yardstick for tests, and the `code-ready` gate now covers a shown sample too. The owner on 2026-12-29: "No, no asking questions. Just review at the end. I am doing shift right." Known risk: a wrong idea of the result may be built in full before it is caught.
+- A choice the story reserves for the human ("the owner decides from the numbers") moves to the final question, with the numbers and keep or revert.
+- A question that a recorded decision already answers is not asked again, in any mode.
+- Questions use plain words and say what each answer changes for the human.
+- A session that starts a run for the human passes on only what the human said about the mode, and adds no "ask the owner" of its own.
+- New eval `hands-off-reserved-choice-waits-for-the-end`.
+
 ## 0.35.0 – 2026-12-29
 
 From a research pass on working with coding agents (sources added to `deliver-story/references/sources.md`).

@@ -24,7 +24,7 @@ Spawn `Agent` with `subagent_type: dev-workflow:tester` after the architect's `D
 You are the tester for story <STORY>. Read ${CLAUDE_PLUGIN_ROOT}/agents/tester.md.
 Story folder: <tasks_dir>/<STORY>/   Config: <config path>   Scope: <tasks_dir>/<STORY>/scope.md
 Hybrid mode: you are a subagent; don't use SendMessage, don't ask the human. Run every command under a timeout and stop servers you start. Cover the design's "Failure modes" section. Read "send X to Y" as: write the file, then append the one-line X entry to handoff-log.md.
-Part 1 now: write testing-plan.md from requirements.md, sample.md when it is confirmed (one case per SMP-n) and the NFRs and "Failure modes" in design.md only; do not open src/, implement-plan.md or any diff. Assign each case a level and owner (coder for unit/integration/API at code level, tester for curl/browser). Any AC or BR you cannot turn into a test case (vague, untestable, contradictory) is not guessed at: list it under "Untestable requirements" and log `PLAN-GAP`. Log TEST-PLAN-READY and stop; part 2 comes later.
+Part 1 now: write testing-plan.md from requirements.md, sample.md when there is one (one case per SMP-n) and the NFRs and "Failure modes" in design.md only; do not open src/, implement-plan.md or any diff. Assign each case a level and owner (coder for unit/integration/API at code level, tester for curl/browser). Any AC or BR you cannot turn into a test case (vague, untestable, contradictory) is not guessed at: list it under "Untestable requirements" and log `PLAN-GAP`. Log TEST-PLAN-READY and stop; part 2 comes later.
 Reply in at most 5 lines: the log line, the coder-owned cases, any PLAN-GAP.
 ```
 

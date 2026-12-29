@@ -45,7 +45,7 @@ Status: `required` (started now), `optional` (not started; started later only on
 
 Replaceable parts: on | off (from: the human's word | config | default off)
 
-Sample (hands-off only): confirmed <date> | skipped: <why the human could not see this change in a sample> | n/a
+Sample (hands-off only): shown <date> | confirmed <date> | skipped: <why the human could not see this change in a sample> | n/a
 
 ## Run environment (parallel runs, `references/parallel-runs.md`)
 

@@ -12,7 +12,7 @@ Delete these comments when filling it in.
 
 ## Sample: shown and built
 
-Only when a sample was confirmed (`sample.md`). One row per `SMP-n`; "none" under differences when the built result matches.
+Only when there is a sample (`sample.md`); say whether the human confirmed it or it was only shown. One row per `SMP-n`; "none" under differences when the built result matches.
 
 | SMP | Built as shown? | Difference (and its BUG-n or RK-n) |
 |---|---|---|
