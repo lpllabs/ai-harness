@@ -53,6 +53,7 @@ The file is the record, the log line is the pointer.
 | `ALL-PASSED` | tester | `[FR-031] ALL-PASSED RUN-2: T-0..T-10 PASS, X-1 done, BUG-1 closed, 0 open` | `runs:`, `waived:` |
 | `ACCEPTED` / `REJECTED` | analyst | `[FR-031] ACCEPTED AC-1..AC-3 and BR-1..BR-4 met as a staff user would expect` | reasons citing AC/BR if rejected |
 | `RELEASE-READY` | devops | `[FR-031] RELEASE-READY build, scans, migration dry run pass; strategy rolling; rollback RB-1..RB-2` | `checks:`, `envs:` |
+| `RISK` | coordinator | `[FR-031] RISK RK-1: existing test export.spec.ts edited to pass; evidence: coder-log.md, git diff; done: reverted the edit, fixed the code` | `evidence:`, `done:`; also said in chat at once |
 | `BLOCKED` | any | `[FR-031] BLOCKED BUG-2 reopened 3 times (limit 3); need human: accept, descope T-6, or redesign` | `reason:`, `options:`, `counts:` |
 | `SYNC-MISMATCH` | any | `[FR-031] SYNC-MISMATCH TEST-FAILED RUN-2 says open BUG-2,BUG-5; bugs.md shows BUG-2,BUG-4; acting on bugs.md` | `message:`, `file:`, `difference:` |
 | `LEARNED` | any role | `[FR-031] LEARNED K:express-streaming-responses renewed how to stream large responses in Express 5` | entry path; new / renewed / superseded |

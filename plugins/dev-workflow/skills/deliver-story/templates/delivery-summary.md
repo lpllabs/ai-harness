@@ -51,6 +51,16 @@ Strategy, environments, release checks, rollback summary: see `release-plan.md`.
 
 DEC-n: question → answer (date).
 
+## Risks reported (review these)
+
+Every `RK-n` from `handoff-log.md`, already said in chat when it was found. "none" when none.
+
+| RK | Risk | Evidence | What the run did | Still open? |
+|---|---|---|---|---|
+| RK-n | | | | |
+
+Findings not reproduced (not fixed): none | finding, what was run.
+
 ## Decisions shifted right (review these)
 
 Only when `shift_right: enabled`. Say "keep DEC-n" or "revert DEC-n" for each; details and revert plans are in `decisions.md`.

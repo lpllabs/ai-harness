@@ -27,7 +27,7 @@ Before the app is started for the first time, pick a free port per service (`lso
 
 ## 4. Check for overlap early
 
-At Step 1 list the other active runs (`git worktree list`, folders in `worktrees_dir`). If another run's `design.md` or branch diff touches files this story will change, record it in `scope.md` ("Overlaps") and tell the human in the scope question; suggest running them in order. Disjoint stories need no coordination.
+At Step 1 list the other active runs (`git worktree list`, folders in `worktrees_dir`). If another run's `design.md` or branch diff touches files this story will change, or something this story calls or changes without sharing a file (an exported function, an API route, a table or column, a config key, an event), record it in `scope.md` ("Overlaps") and tell the human in the scope question; suggest running them in order. Disjoint stories need no coordination.
 
 ## 5. After Gate 2
 

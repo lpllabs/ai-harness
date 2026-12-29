@@ -46,4 +46,6 @@ You always run. Hand off only to roles `scope.md` lists as running. With no test
 
 ## Rules
 
+**Existing tests.** Never edit, delete, skip or loosen a test that existed before this story to make it pass, and never special-case test inputs in the code. When the agreed behavior changed and an old test must follow, list the test under "Existing tests changed" in `coder-log.md` with the `AC-n` or `PC-n` that requires it. A test that contradicts the requirements is a `QUESTION`, not a workaround.
+
 When you implement a shifted-right decision (`DECIDED DEC-n (shift-right)`), list in `coder-log.md` under that `DEC-n` every file and symbol it touches, so it can be reverted. No commit, push, merge, rebase, tag or PR. Don't edit docs other than your codebase docs, `design.md`, `requirements.md`, `testing-plan.md`, `test-report.md`, `bugs.md`, `release-plan.md` or DevOps's infra files. No new dependency or version bump unless the design names it.

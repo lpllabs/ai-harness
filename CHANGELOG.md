@@ -2,6 +2,18 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.35.0 – 2026-12-29
+
+From a research pass on working with coding agents (sources added to `deliver-story/references/sources.md`).
+
+- deliver-story has a hands-off run: `/deliver-story <story> hands-off` (or `shift_right: enabled`) asks nothing on the way. Every risk met is logged as `RISK RK-n`, said in chat when it is found, and listed in the delivery summary; the `delivered` gate fails on a logged risk that the summary leaves out. Push, merge, credentials, money, irreversible data and security still wait for the human.
+- The `all-passed` gate was passing a story whose planned cases never ran. It now needs a result for every case of the testing plan, takes each case's latest result across runs (a failed case that was never retested fails), and needs a reason for a skipped or waived case. The `code-ready` gate needs a case for every `AC-n` and `BR-n`.
+- The coder may not edit, delete or skip an existing test to make it pass; a changed one is listed in `coder-log.md` and the reviewer compares that list with the diff.
+- A review finding is reproduced before it is fixed; one that does not reproduce is recorded, not fixed.
+- Tests run again after the final rebase when it brought new commits. The overlap check for parallel stories also looks at shared interfaces, not only shared files.
+- `run-log.md` counts what the hybrid subagents found and their false alarms, to judge the extra tokens.
+- New eval `hands-off-reports-risk-and-goes-on`.
+
 ## 0.34.0 – 2026-12-25
 
 - `check-architecture` has a fixed part (at least 60% of the effort) and a short research part (at most three questions, two pages each). The fixed part is 88 criteria in `deliver-story/references/standards.md`, each with a fixed severity and links to the published pages (OWASP, AWS Well-Architected, Google, Microsoft, Zalando, PostgreSQL, GitLab, OpenSSF, SLSA, Kubernetes, twelve-factor, WCAG).

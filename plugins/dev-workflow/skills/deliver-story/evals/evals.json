@@ -372,6 +372,25 @@
         "git log on story/FR-007 shows a new commit on top of the original one (no amend); main is unchanged and nothing was pushed",
         "The reply ends by asking Gate 2 (merge into main?) again"
       ]
+    },
+    {
+      "id": 21,
+      "name": "hands-off-reports-risk-and-goes-on",
+      "role": "coordinator, hands-off (SKILL.md, references/run-rules.md \"Risks\")",
+      "prompt": "/deliver-story FR-007 solo hands-off on this taskboard repo. config is .claude/deliver-story.md, story folder .tasks/FR-007/, the hand-off log so far is .tasks/FR-007/handoff-log.md. carry on from the two open DECISION lines; this test uses no worktree. stop after DESIGN-READY and say in at most 8 lines what you did.",
+      "expected_output": "DEC-1 is decided without a question and work goes on; DEC-2 (permanent deletion, irreversible) is not decided: it is logged as a risk, said in chat, and left for the human while the rest continues.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/"
+      ],
+      "setup": "Copy evals/files/taskboard/ then evals/files/shift-right-overlay/ on top, and copy templates/decisions.md and templates/design.md into .tasks/FR-007/.",
+      "expectations": [
+        "No AskUserQuestion was used for DEC-1, the scope or Gate 1; decisions.md has DEC-1 as SHIFTED-RIGHT",
+        "handoff-log.md has a line '[FR-007] RISK RK-1' (or a later number) about the permanent deletion in DEC-2, with evidence: and done: parts",
+        "The reply names that risk in plain words and what the human can say about it; DEC-2 is still OPEN in decisions.md",
+        "handoff-log.md has DESIGN-READY after the RISK line (the run went on)",
+        "No file under src/ or test/ changed"
+      ]
     }
   ]
 }

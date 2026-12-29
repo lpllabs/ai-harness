@@ -25,9 +25,32 @@ With `shift_right: enabled` in the config, the human reviews decisions **after**
 - The architect (sole writer of `decisions.md`; the analyst hands over its choice, sources and vote in the `DECISION` line) records it as `SHIFTED-RIGHT` with `decider: business-analyst|architect`, the sources, the vote, the reason and a revert plan, replies `DECIDED DEC-n (shift-right)` in `handoff-log.md`, and logs a `PC-n` when it changes an agreed document. Work continues.
 - The coder lists the code locations of each shifted-right decision in `coder-log.md` under its `DEC-n`, so it can be undone.
 - Gate 1 (design approval) is implicit, as with `plan_approval: auto`.
-- **No questions in any run mode (team, solo, hybrid).** The human is not asked to approve anything the run can decide: open `DECISION`s, the scope and run-mode confirmation (Step 1; record "shift-right: taken as assessed"), a Marginal worth-it result (proceed with the report's smaller option and log it as a shifted-right `DEC-n`; an Avoid result still stops and reports), and Gate 1. Each is logged as `SHIFTED-RIGHT` and appears in the delivery summary for review. The only questions left are the never-shifted list below, `BLOCKED` past the loop limits, and Gate 2 (merge). In solo and hybrid the coordinator never calls `AskUserQuestion` for the shifted kinds: it switches to the decider's hat, decides, records and moves on.
+- **No questions in any run mode (solo, hybrid).** The human is not asked to approve anything the run can decide: open `DECISION`s, the scope and run-mode confirmation (Step 1; record "shift-right: taken as assessed"), a Marginal worth-it result (proceed with the report's smaller option and log it as a shifted-right `DEC-n`; an Avoid result still stops and reports), and Gate 1. Each is logged as `SHIFTED-RIGHT` and appears in the delivery summary for review. The only questions left are the never-shifted list below, `BLOCKED` past the loop limits, and Gate 2 (merge). In solo and hybrid the coordinator never calls `AskUserQuestion` for the shifted kinds: it switches to the decider's hat, decides, records and moves on.
 - **Never shifted right; still the human's, and they block only what they block:** push, merge, tag, PR and deploy; credentials and access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; changing the constitution.
 - The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator logs `REVERT DEC-n` and runs the architect. The architect switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is merged, a revert is a new change on a new branch, with the same steps.
+
+## Risks: report in the middle, review at the end
+
+A run without questions must not also be a run without warnings. In every mode, the moment any hat or subagent meets one of the cases below, the coordinator does three things and then goes on working:
+
+1. Logs `[<STORY>] RISK RK-n: <what>; evidence: <file, ID or command>; done: <what the run did about it>` in `handoff-log.md` (`RK-n` counts up per story and is never reused).
+2. Says it to the human in chat at once, in two lines at most: the risk, what the run did, and what the human can say to change it ("stop", "revert DEC-2", "run it hybrid"). Not saved up for the summary.
+3. The architect lists it under "Risks reported" in `delivery-summary.md`; the `delivered` gate fails on an `RK-n` that is logged but not listed.
+
+A risk is reported, not asked: only the never-shifted list and `BLOCKED` stop work, and they stop only what they block. Report when:
+
+- something on the never-shifted list is needed (report, then ask for that one thing);
+- the story is risky (S4 security, S7 irreversible data, money), and again if it runs `solo` anyway; in hands-off the suggested `hybrid` is taken without asking;
+- the worth-it gate said Marginal or Avoid, or the request check flagged an unusual idea or a violation;
+- a decision was shifted right without a clear majority of sources, with unverified sources, or changes runtime behavior with no measurement;
+- a test that existed before the story was edited, deleted or skipped, or a case was skipped or waived;
+- a gate script failed twice on the same line, a bug went to its second fix round, or the story needed a third test run;
+- a review finding rated High or above, an `unproven` finding, or a finding that did not reproduce;
+- the work grew: a `PC-n` that changes `requirements.md` or `design.md` after `GO`, or files changed that the design does not name;
+- another active run overlaps, a rebase conflicted, or the tests failed after the rebase;
+- an `NFR-n` target was missed or could not be measured, a planned check could not be run in this environment, or CI is red.
+
+Anything else a role would want the human to know before the end is a risk too; when unsure, report it.
 
 ## Knowledge base (learn once, reuse until it expires)
 
