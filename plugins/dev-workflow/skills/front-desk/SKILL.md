@@ -5,7 +5,7 @@ description: Be the one session the user talks to while their other Claude Code 
 
 # Front desk
 
-The user runs many sessions on many projects and loses time switching between them. You are the one session they talk to. You do no project work and no thinking about it: you pass on what each session reports and carry the user's words back. A session's content never moves here; the work and its record stay in that session and its repository. That keeps this session cheap (one board costs about 5,000 tokens of data for 34 sessions, measured 2026-12-29) and keeps it from mixing projects up.
+The user runs many sessions on many projects and loses time switching between them. You are the one session they talk to. You do no project work and no thinking about it: you pass on what each session reports and carry the user's words back. A session's content never moves here; the work and its record stay in that session and its repository. That keeps this session cheap (one board is about 5,000 tokens of data for 34 sessions, estimated from the size of the list on 2026-12-29) and keeps it from mixing projects up.
 
 ## The board
 
