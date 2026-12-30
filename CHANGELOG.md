@@ -2,6 +2,15 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.37.1 – 2026-12-30
+
+Gaps the test runs on 0.36.0 showed:
+
+- A slip or contradiction in the confirmed sample is told to you: asked when it changes what gets built, otherwise reported as a risk. Before you see a sample, its examples are checked against each other.
+- Anything you could see in the result counts as yours to decide, also a detail the sample's examples don't show; when in doubt the run asks, several questions together.
+- Every risk is said in chat when it is logged. Gaps visible at the start (no pull requests, no CI, a blocked site) are reported at the start.
+- A project without pull requests: "keep" means you merge, and the run gives you the exact commands. It still never merges into or pushes `main`/`master` itself.
+
 ## 0.37.0 – 2026-12-29
 
 - **A deliver-story run stays in force until it is finished.** Before, a message in the middle ("change the prototype", "this doesn't work") was often handled as a separate request and the workflow was forgotten. Now starting the skill opens the run, a new hook (`hooks/workflow_reminder.py`) ties every later message to it, and Claude marks the run finished when it is closed or dropped, or when you say to leave the workflow.
