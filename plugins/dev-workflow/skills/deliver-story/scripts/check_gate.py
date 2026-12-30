@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Mechanical gate check for a deliver-story run: exit 0 = pass, 1 = fail (reasons on stdout).
 
-Usage: check_gate.py <code-ready|all-passed|delivered|commit> <story_folder> [--cmd "<unit test command>"] [--docs <docs dir>]
+Usage: check_gate.py <plan-ready|code-ready|all-passed|delivered|commit> <story_folder> [--cmd "<unit test command>"] [--docs <docs dir>]
 Run it before logging the matching handoff line (commit: before each commit); a failing gate means don't go on.
-  code-ready  plan and log exist, the testing plan exists when a tester is in scope and names every AC-n and BR-n
+  plan-ready  (before the first code edit) the planning files exist, a shown sample is confirmed, every planning line of a
+              role in scope is in handoff-log.md, and no code changed before the last of them, unless that is reported as a RISK
+  code-ready  plan-ready checks, coder-log.md exists, the testing plan (tester in scope) names every AC-n and BR-n
               of requirements.md, --cmd is given and passes,
               every SMP-n of a confirmed sample.md has a case in testing-plan.md,
               every part P-n in design.md has "P-n removal check: PASS" in coder-log.md
@@ -14,12 +16,15 @@ Run it before logging the matching handoff line (commit: before each commit); a 
   commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
 """
 import re, subprocess, sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 BUG_OPEN = {"open", "fixed", "reopened"}  # fixed-verified/closed/rejected/deferred are settled
 CASE_OK = {"pass", "skipped", "waived"}
 DEC_SETTLED = ("ANSWERED", "CONFIRMED", "REVERTED", "OPEN")  # OPEN fails on its own
 CODE_EVENTS = ("CODE-READY", "FIXED-RETEST")
+DOC_EXT = {".md", ".mdx", ".txt", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".pdf", ".drawio", ".puml", ".mmd"}
+LATE = "code before plan"  # a RISK line with these words reports late planning, so the run can go on
 
 
 def rows(text, prefix):
@@ -52,17 +57,83 @@ def last(ev, *types):
     return max((i for i, t in enumerate(ev) if t in types), default=-1)
 
 
+def repo_top(path):
+    path = Path(path).resolve()
+    return next((p for p in (path, *path.parents) if (p / ".git").exists()), None)
+
+
+def is_code(path):
+    """A file in a git repo that is not a document, story material, or a sample or prototype (drawn before the design)."""
+    path = Path(path).resolve()
+    top = repo_top(path.parent)
+    if not top or path.suffix.lower() in DOC_EXT:
+        return False
+    names = [n.lower() for n in (top.name, *path.relative_to(top).parts)]
+    if any(n in (".git", ".tasks") or "prototype" in n or n.startswith("sample") for n in names):
+        return False
+    return not any((p / "scope.md").exists() or (p / "handoff-log.md").exists() for p in path.parents if top in p.parents)
+
+
+def changed_code(top):
+    """{path: mtime} of the uncommitted code files in a repo. shortcut: deleted and already committed files are not seen; read git log if runs start hiding there."""
+    out = {}
+    for args in (["diff", "--name-only", "-z", "HEAD"], ["ls-files", "-o", "--exclude-standard", "-z"]):
+        names = subprocess.run(["git", "-C", str(top), *args], capture_output=True, text=True, timeout=5).stdout
+        for p in (Path(top) / n for n in names.split("\0") if n):
+            if p.is_file() and is_code(p):
+                out[p] = p.stat().st_mtime
+    return out
+
+
+def story_repos(folder):
+    """The story folder's repo and, in the <worktrees_dir>/<STORY>/<repo> layout, the run's other worktrees."""
+    top = repo_top(folder)
+    if top and top.parent.name == Path(folder).resolve().name:
+        return [p for p in sorted(top.parent.iterdir()) if (p / ".git").exists()]
+    return [top] if top else []
+
+
+def plan_fails(folder, tester):
+    fails = [f"{f} missing" for f in ("requirements.md", "design.md", "implement-plan.md") + (("testing-plan.md",) if tester else ())
+             if read(folder, f) is None]
+    if re.search(r"Status:\s*shown\b", read(folder, "sample.md") or ""):
+        fails.append("sample.md is shown but not confirmed by the human")
+    need = ["REQUIREMENTS-READY", "DESIGN-READY", "GO", "IMPL-PLAN-READY", "DESIGN-OK"]
+    if in_scope(folder, "business-analyst", "__none__"):
+        need.append("BA-FEEDBACK")
+    if in_scope(folder, "devops", "release-plan.md"):
+        need.append("OPS-FEEDBACK")
+    if tester:
+        need.append("TEST-PLAN-READY")
+    log = read(folder, "handoff-log.md") or ""
+    times = {}  # first line of each type: a later review round does not make the plan late
+    for line in log.splitlines():
+        m = re.search(r"(\d{4}-\d\d-\d\d)[T ](\d\d:\d\d).*?\] ([A-Z-]+)(?! final)\b", line)
+        if m:
+            times.setdefault(m[3], datetime.strptime(f"{m[1]} {m[2]}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc).timestamp())
+    missing = [t for t in need if t not in times]
+    if missing:
+        fails.append("no line with a UTC time in handoff-log.md for: " + ", ".join(missing))
+    elif not re.search(rf"\] RISK RK-\d+.*{LATE}", log):
+        planned = max(times[t] for t in need)
+        late = [str(p) for top in story_repos(folder) for p, t in changed_code(top).items() if t < planned]
+        if late:
+            fails.append(f"the plan is late, code changed before the last planning line: {', '.join(late[:5])}{' ...' if len(late) > 5 else ''}. "
+                         f"Set that code aside (git stash push -u -- <files>) and plan without it, or log `RISK RK-n: {LATE}: <what>` and tell the human")
+    return fails
+
+
 def check(gate, folder, cmd=None, docs=None):
     fails = []
     tester = in_scope(folder, "tester", "testing-plan.md")
     bugs = read(folder, "bugs.md")
     open_bugs = [r[0] for r in rows(bugs or "", "| BUG-") if len(r) > 3 and r[3].lower() in BUG_OPEN and r[1] != ""]
-    if gate == "code-ready":
-        for f in ("implement-plan.md", "coder-log.md") + (("testing-plan.md",) if tester else ()):
-            if read(folder, f) is None:
-                fails.append(f"{f} missing")
-        if re.search(r"Status:\s*shown\b", read(folder, "sample.md") or ""):
-            fails.append("sample.md is shown but not confirmed by the human")
+    if gate == "plan-ready":
+        fails = plan_fails(folder, tester)
+    elif gate == "code-ready":
+        fails = plan_fails(folder, tester)
+        if read(folder, "coder-log.md") is None:
+            fails.append("coder-log.md missing")
         log = read(folder, "coder-log.md") or ""
         for r in rows(read(folder, "design.md") or "", "| P-"):
             if len(r) > 1 and r[1] and not re.search(rf"\b{re.escape(r[0])} removal check: PASS\b", log):

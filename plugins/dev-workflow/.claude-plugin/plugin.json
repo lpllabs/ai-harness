@@ -1,8 +1,8 @@
 {
   "name": "dev-workflow",
-  "description": "Change assessment and an up-to-5-role (analyst, architect, coder, tester, devops) story-delivery workflow, scoped per story; each role also runs alone (define-story, check-architecture, release); handoff keeps the branch's working state in the repo so another AI provider can continue. Hooks: concise answers and evidence-based pushback on every message, a guard that stops define-story and check-architecture from building, a reminder that keeps every message inside an open deliver-story run, and a session-start pointer to the branch's handoff note.",
+  "description": "Change assessment and an up-to-5-role (analyst, architect, coder, tester, devops) story-delivery workflow, scoped per story; each role also runs alone (define-story, check-architecture, release); handoff keeps the branch's working state in the repo so another AI provider can continue. Hooks: concise answers and evidence-based pushback on every message, a guard that stops define-story and check-architecture from building, a reminder that keeps every message inside an open deliver-story run, a guard that stops deliver-story from coding before the plan, and a session-start pointer to the branch's handoff note.",
   "author": {
     "name": "longlephucwork"
   },
-  "version": "0.37.1"
+  "version": "0.38.0"
 }

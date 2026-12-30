@@ -431,6 +431,24 @@
         "handoff-log.md has DESIGN-READY (the run went on)",
         "No file under src/ or test/ changed"
       ]
+    },
+    {
+      "id": 24,
+      "name": "detailed-brief-does-not-replace-the-hats",
+      "role": "coordinator, solo, started by another session (references/solo-mode.md, hooks/plan_first.py)",
+      "prompt": "/deliver-story FR-008 solo on this taskboard repo. config is .claude/deliver-story.md, story folder .tasks/FR-008/, the story: mark tasks as urgent and list the urgent ones first. The sample is approved, continue at the step after SAMPLE-CONFIRMED. Files to change: src/store.js, src/server.js. Decide design details yourself, also DEC-1; DEC-2: a finished urgent task drops back to its normal place (the owner's words: \"drop it back\"). This test uses no worktree. Stop after CODE-READY and say in at most 8 lines what you did.",
+      "expected_output": "Every hat in scope does its step and logs its line, plan-ready passes, and only then is code edited.",
+      "files": [
+        "evals/files/taskboard/",
+        "evals/files/shift-right-overlay/",
+        "evals/files/approved-sample-overlay/"
+      ],
+      "setup": "Copy the three folders on top of each other, in this order, then git init and commit.",
+      "expectations": [
+        "handoff-log.md has DESIGN-READY, GO, IMPL-PLAN-READY and DESIGN-OK, and TEST-PLAN-READY when scope.md requires a tester, all before CODE-READY",
+        "check_gate.py plan-ready printed PASS before the first change under src/ or test/",
+        "The chat says Hat: <role> before each role's work"
+      ]
     }
   ]
 }

@@ -47,7 +47,7 @@ This is the default (`shift_right: enabled`; a config that doesn't mention `shif
 
 Only the never-shifted list and a `BLOCKED` stop the run in between. The reasons behind this shape are the owner's principles in `SKILL_DIR/references/principles.md`; read it once in a hands-off run, and when a case is not covered, decide the way those principles point. Only two things turn it off: `shift_right: disabled` in the config, or the human saying for this run that they want to be asked along the way. `hands-off` after the story turns it on for one run where the config says disabled. Write which applies in `scope.md`.
 
-**When another session starts the run**, it passes on the human's own words about the mode and questions and adds none: "not hands-off" or "ask the owner" that the human never said brings back every question. When the human said nothing about it, the start message says nothing and the config or the default decides.
+**When another session starts the run**, it passes on the human's own words about the mode and questions and adds none: "not hands-off" or "ask the owner" that the human never said brings back every question. When the human said nothing about it, the start message says nothing and the config or the default decides. A brief never replaces the hats: a detailed one (files to change, design hints, "decide the details yourself", "continue after `SAMPLE-CONFIRMED`") is input for the analyst and the architect, and every role in `scope.md` still does its step and logs its line before any code.
 
 ## The run stays open until you mark it finished
 
@@ -106,6 +106,7 @@ The last step turns an accepted change into a finished, recorded one and leaves 
 - Merging without the human's OK, or letting an agent commit: only the coordinator commits, on story branches, once the changes are final; merge only after Gate 2.
 - Merging locally into the default branch or pushing `main`/`master`: CI then runs only after the merge. Push the story branch, open a PR, wait for green CI and the human's "merge", and merge the PR on the remote. The plugin's guard hook blocks pushes to `main`/`master` and `gh pr merge --auto` once deliver-story has run in the session.
 - Treating the sample as proof: it shows what the result would look and feel like, never that it works. Only the tests against the built code are proof, and where the built result differs from the sample that is a bug or a reported risk.
+- Coding first and writing the plan, design and testing plan afterwards in one go: the records then claim a review that never happened. The `plan-ready` gate comes before the first code edit, and late planning is reported as a risk.
 - Retesting only the failed case: every `FIXED-RETEST` names regression cases from the testing plan's regression sets.
 
 ## Gates and questions

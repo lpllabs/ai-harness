@@ -12,7 +12,7 @@ These skills were written for Claude Code. When you run one:
 - Where a skill says to ask with `AskUserQuestion` and you have no such tool, ask in plain text: one decision per message, numbered options, your recommendation first, last option "Other (write your own)". Wait for the answer.
 - deliver-story: use `solo` mode. `hybrid` needs Claude Code subagents.
 - define-story and check-architecture only write the story or the review. While running them, do not edit code, create branches, commit, push or run builds. Writing the `.handoff/` note is fine. Claude Code enforces this with a hook; here you enforce it yourself.
-- Once deliver-story has started, every later message belongs to that run until it is closed or dropped, or the user says to leave the workflow: follow "When the human speaks mid-run" in its `references/run-rules.md`. Claude Code reminds with a hook; here you remember it yourself.
+- Once deliver-story has started, every later message belongs to that run until it is closed or dropped, or the user says to leave the workflow: follow "When the human speaks mid-run" in its `references/run-rules.md`. Claude Code reminds with a hook; here you remember it yourself. The same goes for its plan gate: no code edit before `check_gate.py plan-ready` passes.
 - deliver-story and octozoa never pushes to `main`/`master` and never uses `gh pr merge --auto`.
 - octozoa is experimental and only for apps built in the Living Core architecture (a core with blocks); start it only when the user asks for it by name.
 

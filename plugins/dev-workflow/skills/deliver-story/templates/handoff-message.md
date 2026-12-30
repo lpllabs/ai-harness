@@ -13,6 +13,7 @@
 
 - Line 1 must be scannable alone: the story, the type and the key fact (counts, IDs, what's needed).
 - Name IDs (`AC-n`, `BR-n`, `NFR-n`, `C-n`, `T-n`, `BUG-n`, `PC-n`, `DEC-n`, `RUN-n`, `S-n`, `K:<slug>`) instead of describing them again.
+- The UTC time at the start is the real one (`date -u +%Y-%m-%dT%H:%MZ`), logged when the step ends: the gates compare it with the code's change times.
 - One line per event; no acknowledgement lines.
 - Never paste credentials, tokens or seed passwords.
 
