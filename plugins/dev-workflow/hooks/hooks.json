@@ -1,5 +1,5 @@
 {
-  "description": "Remind Claude on every message to answer concisely and to push back only on evidence, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture runs in the current turn, and pushes to main/master or PR auto-merge once deliver-story has run, and while a deliver-story run is open tie every new message to it, and on session start point Claude to the branch's handoff note (.handoff/<branch>.md) if there is one.",
+  "description": "Remind Claude on every message to answer concisely and to push back only on evidence, and block building (edits outside story folders, git branch/commit, build and test) while define-story or check-architecture runs in the current turn, and pushes to main/master or PR auto-merge once deliver-story has run, and while a deliver-story run is open tie every new message to it and stop code written before its plan, and on session start point Claude to the branch's handoff note (.handoff/<branch>.md) if there is one.",
   "hooks": {
     "SessionStart": [
       {
@@ -39,6 +39,28 @@
             "type": "command",
             "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/no_build_guard.py\"",
             "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/plan_first.py\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/plan_first.py\"",
+            "timeout": 15
           }
         ]
       }

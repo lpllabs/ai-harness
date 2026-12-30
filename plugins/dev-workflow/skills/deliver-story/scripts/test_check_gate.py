@@ -1,4 +1,5 @@
-import tempfile, unittest
+import os, re, subprocess, tempfile, unittest
+from datetime import datetime, timezone
 from pathlib import Path
 from check_gate import check
 
@@ -18,6 +19,14 @@ def story(**files):
     return d
 
 
+PLAN = "".join(f"2026-01-01T00:0{i}Z [S-1] {t} x\n" for i, t in enumerate(
+    ["REQUIREMENTS-READY", "OPS-FEEDBACK", "DESIGN-READY", "BA-FEEDBACK", "GO", "IMPL-PLAN-READY", "DESIGN-OK", "TEST-PLAN-READY"]))
+
+
+def planned(**over):
+    return {**{f: "x" for f in ("requirements.md", "design.md", "implement-plan.md", "coder-log.md")}, "handoff-log.md": PLAN, **over}
+
+
 def full(**over):
     f = {"scope.md": SCOPE.format("required", "required", "required"), "bugs.md": BUGS.format("closed"),
          "decisions.md": DECS.format("SHIFTED-RIGHT"), "delivery-summary.md": "DEC-1 keep or revert", "test-report.md": REPORT.format("PASS"),
@@ -28,26 +37,61 @@ def full(**over):
 
 class Gate(unittest.TestCase):
     def test_code_ready(self):
-        d = story(**{"implement-plan.md": "x", "coder-log.md": "x"})
+        d = story(**planned())
         self.assertEqual(check("code-ready", d, "true"), [])
         self.assertEqual(len(check("code-ready", d, "false")), 1)
         self.assertEqual(len(check("code-ready", d, None)), 1)  # tests must run
-        self.assertEqual(len(check("code-ready", story(), None)), 3)
+        self.assertEqual(len(check("code-ready", story(), None)), 6)
 
     def test_code_ready_needs_test_plan_when_tester_in_scope(self):
-        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional")})
+        d = story(**planned(**{"scope.md": SCOPE.format("skipped", "required", "optional")}))
         self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md missing"])
 
     def test_code_ready_needs_removal_check_per_part(self):
         parts = "| ID | Folder |\n|---|---|\n| P-1 | src/a |\n| P-2 | |\n"  # P-2: unfilled template row
-        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "design.md": parts})
+        d = story(**planned(**{"design.md": parts}))
         self.assertEqual(len(check("code-ready", d, "true")), 1)
         (d / "coder-log.md").write_text("- P-1 removal check: PASS (`remove_part.py ...`)")
         self.assertEqual(check("code-ready", d, "true"), [])
 
     def test_scope_status_with_note(self):
-        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "**required** (regression focus)", "optional")})
+        d = story(**planned(**{"scope.md": SCOPE.format("skipped", "**required** (regression focus)", "optional")}))
         self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md missing"])
+
+    def test_plan_ready_needs_every_planning_line_of_the_roles_in_scope(self):
+        f = planned(**{"scope.md": SCOPE.format("required", "required", "required"), "testing-plan.md": "p"})
+        self.assertEqual(check("plan-ready", story(**f)), [])
+        for t in ("REQUIREMENTS-READY", "OPS-FEEDBACK", "DESIGN-READY", "BA-FEEDBACK", "GO", "IMPL-PLAN-READY", "DESIGN-OK", "TEST-PLAN-READY"):
+            f["handoff-log.md"] = PLAN.replace(f"] {t} ", "] QUESTION ")
+            for gate in ("plan-ready", "code-ready"):
+                self.assertEqual(check(gate, story(**f), "true"), [f"no line with a UTC time in handoff-log.md for: {t}"])
+        f["handoff-log.md"] = PLAN.replace("DESIGN-OK", "DESIGN-OK final")  # the final review is not the plan review
+        self.assertEqual(len(check("plan-ready", story(**f))), 1)
+        f.update({"scope.md": SCOPE.format("skipped", "skipped", "optional"), "handoff-log.md": "\n".join(
+            l for l in PLAN.splitlines() if not re.search("BA-|OPS-|TEST-", l))})
+        self.assertEqual(check("plan-ready", story(**f)), [])
+
+    def test_plan_written_after_the_code_is_late(self):
+        d = Path(tempfile.mkdtemp()) / "S-1"
+        for repo in ("api", "docs"):
+            (d / repo).mkdir(parents=True)
+            subprocess.run(["git", "init", "-q", str(d / repo)], check=True)
+        folder = d / "docs" / ".tasks" / "S-1"
+        folder.mkdir(parents=True)
+        for n, t in planned().items():
+            (folder / n).write_text(t)
+        code = d / "api" / "app.js"
+        code.write_text("x")
+        self.assertEqual(check("plan-ready", folder), [])  # code after the plan: a resumed run passes
+        before = datetime(2026, 1, 1, 0, 5, tzinfo=timezone.utc).timestamp()  # after GO, before the plan review
+        os.utime(code, (before, before))
+        for gate in ("plan-ready", "code-ready"):
+            fails = check(gate, folder, "true")
+            self.assertEqual(len(fails), 1)
+            self.assertIn("the plan is late", fails[0])
+            self.assertIn("app.js", fails[0])
+        (folder / "handoff-log.md").write_text(PLAN + "2026-01-01T00:09Z [S-1] RISK RK-1: code before plan: app.js; done: kept\n")
+        self.assertEqual(check("plan-ready", folder), [])
 
     def test_all_passed_bugs(self):
         self.assertEqual(check("all-passed", story(**{"bugs.md": BUGS.format("fixed-verified")})), [])
@@ -72,13 +116,13 @@ class Gate(unittest.TestCase):
         self.assertEqual(check("all-passed", full(**{"test-report.md": r})), ["skipped or waived without a reason: T-1"])
 
     def test_code_ready_needs_a_case_per_requirement(self):
-        d = story(**{"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional"),
-                     "requirements.md": "IDs: AC-n\n### AC-1: a\n### AC-10: b\n| BR-2 | rule |\n", "testing-plan.md": "| T-1 | AC-10 |\n"})
+        d = story(**planned(**{"scope.md": SCOPE.format("skipped", "required", "optional"),
+                     "requirements.md": "IDs: AC-n\n### AC-1: a\n### AC-10: b\n| BR-2 | rule |\n", "testing-plan.md": "| T-1 | AC-10 |\n"}))
         self.assertEqual(check("code-ready", d, "true"), ["testing-plan.md has no case for: AC-1, BR-2"])
 
     def test_code_ready_needs_a_case_per_sample_example(self):
-        f = {"implement-plan.md": "x", "coder-log.md": "x", "scope.md": SCOPE.format("skipped", "required", "optional"),
-             "testing-plan.md": "| T-1 | SMP-1 |", "sample.md": "- Status: confirmed 2026-01-01\n| SMP-1 | a | b |\n| SMP-2 | c | d |\n"}
+        f = planned(**{"scope.md": SCOPE.format("skipped", "required", "optional"),
+             "testing-plan.md": "| T-1 | SMP-1 |", "sample.md": "- Status: confirmed 2026-01-01\n| SMP-1 | a | b |\n| SMP-2 | c | d |\n"})
         self.assertEqual(check("code-ready", story(**f), "true"), ["testing-plan.md has no case for: SMP-2"])
         f["sample.md"] = f["sample.md"].replace("confirmed", "shown")
         self.assertEqual(check("code-ready", story(**f), "true"), ["sample.md is shown but not confirmed by the human"])

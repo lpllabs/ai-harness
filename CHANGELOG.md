@@ -2,6 +2,17 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.38.0 – 2026-12-30
+
+From a solo run (FR-029-S8) that was started with a detailed brief, wrote code before any plan, then wrote five planning documents in one command that claimed a review.
+
+- **No code before the plan.** New gate `check_gate.py plan-ready`: it fails when a planning file or the log line of a required role is missing, or when code changed before the last planning line. `code-ready` repeats these checks.
+- New hook `hooks/plan_first.py`: until that gate passes, Edit and Write on code are refused, naming the missing step. Code changed through Bash is found with git right after the command, and Claude is told to set it aside. The sample, a prototype and documents stay free.
+- **Late planning is reported, not recorded as reviewed.** Code that is kept needs a `RISK RK-n: code before plan` line, which the `delivered` gate then requires in the delivery summary.
+- A brief from another session never replaces the hats; it is input for the analyst and the architect.
+- Runs already open when you update: run `plan-ready` once. If their log lacks a planning line, add it and log the risk.
+- New eval `detailed-brief-does-not-replace-the-hats` (not run yet).
+
 ## 0.37.0 – 2026-12-29
 
 - **A deliver-story run stays in force until it is finished.** Before, a message in the middle ("change the prototype", "this doesn't work") was often handled as a separate request and the workflow was forgotten. Now starting the skill opens the run, a new hook (`hooks/workflow_reminder.py`) ties every later message to it, and Claude marks the run finished when it is closed or dropped, or when you say to leave the workflow.

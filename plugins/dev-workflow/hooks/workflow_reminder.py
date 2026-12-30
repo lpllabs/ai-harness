@@ -18,6 +18,25 @@ REMINDER = (
     f"When the run is closed or dropped, or the user says to leave the workflow, run exactly `{FINISH}`.")
 
 
+def mark(entry):
+    """True when this transcript entry opens a run, False when it finishes one, else None."""
+    out = None
+    content = (entry.get("message") or {}).get("content")
+    blocks = content if isinstance(content, list) else [{"type": "text", "text": content or ""}]
+    for b in (b for b in blocks if isinstance(b, dict)):
+        inp = b.get("input") or {}
+        if entry.get("type") == "user" and not entry.get("isMeta") and b.get("type") == "text":
+            m = CMD.search(b.get("text") or "")
+            if m and m.group(1) == "deliver-story":
+                out = True
+        elif entry.get("type") == "assistant" and b.get("type") == "tool_use":
+            if b.get("name") == "Skill" and str(inp.get("skill", "")).split(":")[-1] == "deliver-story":
+                out = True
+            elif b.get("name") == "Bash" and FINISHED.search(str(inp.get("command", ""))):
+                out = False
+    return out
+
+
 def run_open(transcript_path):
     is_open = False
     with open(transcript_path, encoding="utf-8", errors="replace") as f:
@@ -25,21 +44,10 @@ def run_open(transcript_path):
             if "deliver-story" not in line:  # cheap skip: both marks contain it
                 continue
             try:
-                d = json.loads(line)
+                m = mark(json.loads(line))
             except ValueError:
                 continue
-            content = (d.get("message") or {}).get("content")
-            blocks = content if isinstance(content, list) else [{"type": "text", "text": content or ""}]
-            for b in (b for b in blocks if isinstance(b, dict)):
-                inp = b.get("input") or {}
-                if d.get("type") == "user" and not d.get("isMeta") and b.get("type") == "text":
-                    m = CMD.search(b.get("text") or "")
-                    is_open = is_open or bool(m and m.group(1) == "deliver-story")
-                elif d.get("type") == "assistant" and b.get("type") == "tool_use":
-                    if b.get("name") == "Skill" and str(inp.get("skill", "")).split(":")[-1] == "deliver-story":
-                        is_open = True
-                    elif b.get("name") == "Bash" and FINISHED.search(str(inp.get("command", ""))):
-                        is_open = False
+            is_open = is_open if m is None else m
     return is_open
 
 

@@ -12,6 +12,7 @@ Follow the step table in `solo-mode.md`, with these changes:
 |---|---|
 | 1-7 analyst, devops read, architect design, gate 1, coder plan, plan review | unchanged, in this session |
 | 8 tester plan | the **tester subagent** writes `testing-plan.md` (part 1 below) after `DESIGN-OK`, before any code exists; then this session wears the analyst hat for `BA-FEEDBACK` on the plan and the coder hat reads the cases assigned to `coder` (coder step 2) |
+| 8b plan gate | unchanged, in this session, after the tester's `TEST-PLAN-READY` and the `BA-FEEDBACK` |
 | 9 coder implements, 10 tester runs, 11 acceptance and final review | step 9 in this session (implements the coder-owned cases too, runs the "break it" pass and self-checks; the `code-ready` gate needs the testing plan), then the **tester (part 2) and reviewer subagents run together** (below), because both only read the code and write their own files |
 | 10b fix loop | **one batched round**: collect every bug and review finding from both, fix them all together, then resume each subagent once for the changed parts |
 | 12-15 release checks, delivery, docs, commit, gate 2 | unchanged, in this session; run `check_gate.py` before logging |
