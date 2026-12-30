@@ -5,6 +5,7 @@ All notable changes to this repo. Versions follow `version` in `plugins/*/.claud
 ## 0.38.0 – 2026-12-30
 
 From a solo run (FR-029-S8) that was started with a detailed brief, wrote code before any plan, then wrote five planning documents in one command that claimed a review.
+Likely cause: since 0.35.1 hands-off is the default, so the questions that used to stop a run before code are gone, and no script had taken their place.
 
 - **No code before the plan.** New gate `check_gate.py plan-ready`: it fails when a planning file or the log line of a required role is missing, or when code changed before the last planning line. `code-ready` repeats these checks.
 - New hook `hooks/plan_first.py`: until that gate passes, Edit and Write on code are refused, naming the missing step. Code changed through Bash is found with git right after the command, and Claude is told to set it aside. The sample, a prototype and documents stay free.
