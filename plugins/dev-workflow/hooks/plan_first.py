@@ -108,7 +108,7 @@ def hat_problem(tool, inp, hat, known):
     if not hats:
         problem = f"this one call does the work of several roles ({', '.join(work)}). Split it: one role per call"
     elif hat not in hats:
-        problem = f"{', '.join(work)} belongs to the {' or '.join(sorted(hats))}, but the hat named last in chat is {hat or 'none'}"
+        problem = f"{', '.join(work)} belongs to the {' or '.join(sorted(hats))}, but the hat named last in chat is {hat or 'none'} (if you named it just now, run the call again)"
     elif hat not in known:
         problem = f"agents/{hat}.md was not read yet"
     else:

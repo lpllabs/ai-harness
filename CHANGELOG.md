@@ -13,7 +13,16 @@ Likely cause: since 0.35.1 hands-off is the default, so the questions that used 
 - **Late planning is reported, not recorded as reviewed.** Code that is kept needs a `RISK RK-n: code before plan` line, which the `delivered` gate then requires in the delivery summary.
 - A brief from another session never replaces the hats; it is input for the analyst and the architect.
 - Runs already open when you update: run `plan-ready` once. If their log lacks a planning line, add it and log the risk.
-- New eval `detailed-brief-does-not-replace-the-hats` (not run yet).
+- New eval `detailed-brief-does-not-replace-the-hats`. Run once each on 2026-12-30: the brief, a full hands-off story and a full hybrid story kept the order, one role per call; 0.37.0 wrote plan and code in one command.
+
+## 0.37.1 – 2026-12-30
+
+Gaps the test runs on 0.36.0 showed:
+
+- A slip or contradiction in the confirmed sample is told to you: asked when it changes what gets built, otherwise reported as a risk. Before you see a sample, its examples are checked against each other.
+- Anything you could see in the result counts as yours to decide, also a detail the sample's examples don't show; when in doubt the run asks, several questions together.
+- Every risk is said in chat when it is logged. Gaps visible at the start (no pull requests, no CI, a blocked site) are reported at the start.
+- A project without pull requests: "keep" means you merge, and the run gives you the exact commands. It still never merges into or pushes `main`/`master` itself.
 
 ## 0.37.0 – 2026-12-29
 
