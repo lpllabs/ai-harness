@@ -29,6 +29,9 @@ On unless the config says `shift_right: disabled` or the human asks to be asked 
 - Gate 1 (design approval) is implicit, as with `plan_approval: auto`.
 - **No questions about the how, in any run mode (solo, hybrid).** The human is not asked to approve anything the run can decide: open `DECISION`s, the scope and run-mode confirmation (Step 1; record "shift-right: taken as assessed"), and Gate 1. The worth-it result is advice the human reads with the sample ("Sample first", below); it never stops or drops the story by itself. Each is logged as `SHIFTED-RIGHT` and appears in the delivery summary for review. The only questions left are the sample at the start ("Sample first"), the never-shifted list below, `BLOCKED` past the loop limits, and the one decision at Gate 2 (keep, change or drop). In solo and hybrid the coordinator never calls `AskUserQuestion` for the shifted kinds: it switches to the decider's hat, decides, records and moves on.
 - **A choice the story reserves for the human** ("the owner decides from the numbers") moves to the end too, unless it is on the never-shifted list: the run applies the recorded rule or, without one, decides like any `DECISION`, and the question at Gate 2 shows the numbers with keep or revert.
+- **Against the human's words.** When a decision leaves out or replaces something the human asked for ("train AI on that", and the run trains no model), start its choice with `AGAINST YOUR WORDS: "<their words>"`, report it at once as a risk, and put it first in the review at the end. A good reason doesn't make it a detail.
+- **An answer settles only what the human said.** What the run then picks to meet it (which model, library, service or reader) is its own `SHIFTED-RIGHT` decision, never part of the human's `ANSWERED` one.
+- **The review at the end shows the decisions, not a file name.** Before the question at Gate 2, list every `SHIFTED-RIGHT` decision in chat and in the pull request text, one plain line each: what was chosen, instead of what, and the drawback. First the ones against the human's words, then the main technology (AI model, library, service), then the rest. "Keep" confirms the ones listed. Any the human has not reviewed stays `SHIFTED-RIGHT` and goes to the backlog under "Decisions to review". The `delivered` gate fails on a decision the summary doesn't name.
 - **Never shifted right; still the human's, and they block only what they block:** **the approved sample and the requirements: any change to what the human would see or get, however small or obvious**; push, merge, tag, PR and deploy; credentials and access; irreversible changes to existing data; spending money or a new paid service; weakening security or privacy; changing the constitution. One exception, for pushes only: in a hands-off run, once the `commit` gate passes, the coordinator pushes the story branches and opens the pull requests without asking, unless pushing a story branch deploys: the config says `deploy on push? yes`, or it says nothing and the repo's CI files show it. Merge, tag and deploy still wait for the human, and so does a push that deploys.
 - The delivery summary lists every `SHIFTED-RIGHT` decision for review. When the human says "revert DEC-n" (now or later), the coordinator logs `REVERT DEC-n` and runs the architect. The architect switches to the recorded alternative (or the human's choice), logs a `PC-n`, the owners edit their files, the tester reruns the affected `T-n`, and the entry becomes `REVERTED`. "Keep DEC-n" makes it `CONFIRMED`. After the change is merged, a revert is a new change on a new branch, with the same steps.
 
@@ -43,6 +46,21 @@ People often cannot say what they want until they have tried it, so a hands-off 
 - **Only the human changes it.** Before showing a sample, check that its examples agree with each other and with the story. When a role finds that the confirmed sample or a requirement must change, is unclear, contradicts itself, or misses a case the human would notice, it is a question to the human, never a `SHIFTED-RIGHT`. Anything a user of the result can see counts, also when the examples come out the same either way: a mark or field that still shows, a case that is accepted or refused, a message. When in doubt, ask, several such questions together. Say what would change for them, recommend one answer, and go on with the work it doesn't block. A slip that changes nothing about what gets built (a wrong number in one example) is not worth a question, but never pass over it silently: leave the sample as it is and report it as a risk. Put the answer in the sample (a condition as its own `SMP-n`) and log a `PC-n` for what was already written from it.
 - **A run that is already past it.** When hands-off starts on a story that already has requirements (a resumed run, or hands-off switched on later), don't go back and don't stop: report "no sample was confirmed" as a risk and compare the result with the requirements instead.
 - **Built against shown.** Where the built result differs from the sample, it is a bug; when the sample promised something that cannot be built, report it at once as a risk and ask what to do about that part.
+
+## When the human speaks mid-run
+
+A message during a run is input to the run. Find the current state in `handoff-log.md`, say in one line how you take the message, do it, then go on from that state. Don't edit the code first and update the files later.
+
+| The human | Do |
+|---|---|
+| wants the sample changed, not confirmed yet | the answer **again**: change the sample, show it, ask again |
+| wants a different result after the confirm | change `sample.md` (and `sample.html`) first and show it; their words are the approval, so ask only when unclear. Log a `PC-n`, update requirements, design and test plan where it touches them, then build it; if code exists, FIXING, then `FIXED-RETEST` |
+| says something doesn't work | a `BUG-n` with their words: FIXING, `FIXED-RETEST`, retest |
+| wants it built another way | a `DEC-n` with the human as decider, and a `PC-n` when it changes the design |
+| asks for a change after `DELIVERED` | "Changes at Gate 2" (below) |
+| asks for work outside the story | say so and offer it as a new story |
+| asks a question | answer it, and go on |
+| says stop | stop where you are; the run stays open. "Drop it" or "leave the workflow" ends it: mark it finished (SKILL.md) |
 
 ## Views: review the idea, not the code
 
@@ -99,6 +117,7 @@ ANALYSIS ─► DESIGN ─► [GATE 1: human approves requirements, design, DEC-
           │
           ▼
  DEPLOY (devops) ─► DEPLOYED (done) or ROLLED-BACK (back to FIXING or human)
+ Any state ─ the human says something ─► "When the human speaks mid-run" (above) ─► back into the state it belongs to
  Any state ─ QUESTION / PLAN-GAP / CHANGE-REQUEST ─► architect (PC-n) ;  any state ─ BLOCKED / DECISION ─► human
 ```
 
