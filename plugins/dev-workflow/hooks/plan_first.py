@@ -6,7 +6,7 @@ Also one hat at a time, for the whole run: refuse a call that writes the plannin
 or of a role that was not put on first (`Hat: <role>` in chat, agents/<role>.md read).
 The run's start, the hats and the gate's result are read from the transcript, so no marker file can go stale.
 Exit 2 + stderr tells Claude why."""
-import json, os, re, sys
+import json, os, re, sys, time
 from datetime import datetime
 from pathlib import Path
 
@@ -108,7 +108,7 @@ def hat_problem(tool, inp, hat, known):
     if not hats:
         problem = f"this one call does the work of several roles ({', '.join(work)}). Split it: one role per call"
     elif hat not in hats:
-        problem = f"{', '.join(work)} belongs to the {' or '.join(sorted(hats))}, but the hat named last in chat is {hat or 'none'} (if you named it just now, run the call again)"
+        problem = f"{', '.join(work)} belongs to the {' or '.join(sorted(hats))}, but the hat named last in chat is {hat or 'none'}"
     elif hat not in known:
         problem = f"agents/{hat}.md was not read yet"
     else:
@@ -141,9 +141,21 @@ def check(event):
     return None
 
 
+def caught_up(event, limit=2):
+    """The transcript is written with a delay (about 0.1 s measured): wait until it holds this very call, so a hat named
+    just before it, in the same message, is there too."""
+    end = time.time() + limit
+    while event["tool_use_id"] not in Path(event["transcript_path"]).read_text(encoding="utf-8", errors="replace") and time.time() < end:
+        time.sleep(0.05)
+
+
 if __name__ == "__main__":
     try:
-        reason = check(json.load(sys.stdin))
+        event = json.load(sys.stdin)
+        reason = check(event)
+        if reason and event.get("tool_use_id") and event.get("hook_event_name") == "PreToolUse" and not event.get("agent_id"):
+            caught_up(event)
+            reason = check(event)
     except Exception:
         sys.exit(0)  # a broken guard must not break every session
     if reason:
