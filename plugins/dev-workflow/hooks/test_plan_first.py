@@ -100,6 +100,21 @@ assert "belongs to the tester" in run(started + ARCH, "Write", file_path=plannin
 assert run(started + [say("Hat: tester"), use("Read", file_path="/p/agents/tester.md")], "Write", file_path=planning) == ""
 assert "belongs to the coder" in run(started + ARCH + gate("PASS plan-ready"), "Edit", file_path=str(docs / "work/S-1/handoff-log.md"),
                                      old_string="[S-1] DESIGN-OK a", new_string="[S-1] DESIGN-OK a\nT [S-1] CODE-READY b"), "also after the plan"
+# the transcript lags: the hat and the call itself arrive while the hook already runs
+def lagging(late):
+    t = tmp / "lag.jsonl"
+    t.write_text("\n".join(json.dumps(e) for e in started + ARCH[1:]) + "\n")
+    ev = {"transcript_path": str(t), "cwd": str(tmp), "tool_name": "Bash", "tool_input": {"command": design}, "hook_event_name": "PreToolUse", "tool_use_id": "toolu_9"}
+    p = subprocess.Popen([sys.executable, HOOK], stdin=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    p.stdin.write(json.dumps(ev)); p.stdin.close()
+    time.sleep(0.5)
+    with open(t, "a") as f:
+        f.write("\n".join(json.dumps(e) for e in late + [use("Bash", "toolu_9", command=design)]) + "\n")
+    return p.wait()
+
+
+assert lagging([say("Hat: architect")]) == 0, "named in the same message as the work"
+assert lagging([]) == 2, "never named: still refused"
 for bad in ("{", json.dumps({"transcript_path": "/nope", "tool_name": "Edit", "tool_input": code})):
     assert subprocess.run([sys.executable, HOOK], input=bad, capture_output=True, text=True).returncode == 0
 print("ok")

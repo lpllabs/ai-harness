@@ -2,6 +2,10 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.38.1 – 2026-12-30
+
+- The one-hat check no longer refuses a role that was named in the same message as its work. The session transcript is written about 0.1 seconds late, so before refusing, `hooks/plan_first.py` now waits (2 seconds at most) until its own call is in it and checks again. A role that was not named is still refused.
+
 ## 0.38.0 – 2026-12-30
 
 From a solo run (FR-029-S8) that was started with a detailed brief, wrote code before any plan, then wrote five planning documents in one command that claimed a review.
