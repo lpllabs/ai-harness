@@ -105,9 +105,10 @@ flowchart TB
   route -- question --> answer["Answer, then go on<br/>from the same step"]
   try -- drop --> stop(["Nothing is built"])
   decide -- would change the sample or requirements --> try
-  hand --> review{{"You: review once"}}:::you
+  hand --> list["Decision list<br/>every choice the run made for you,<br/>first any against your own words"]:::list
+  list --> review{{"You: review once<br/>result and decisions"}}:::you
   review -- keep --> merge(["Merge"])
-  review -- change --> decide
+  review -- change, or revert a decision --> decide
   review -- drop --> closed(["Pull requests closed"])
   merge --> finish(["END MARK<br/>workflow finished"]):::mark
   closed --> finish
@@ -118,6 +119,7 @@ flowchart TB
   check -. risk .-> risks
   classDef you fill:#ffd8a8,stroke:#e8590c,color:#1b2a41
   classDef mark fill:#b2f2bb,stroke:#2b8a3e,color:#1b2a41
+  classDef list fill:#fff3bf,stroke:#e67700,color:#1b2a41
   classDef risk fill:#ffe3e3,stroke:#c0392b,color:#1b2a41
 ```
 
