@@ -2,6 +2,13 @@
 
 All notable changes to this repo. Versions follow `version` in `plugins/*/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`; newest first.
 
+## 0.39.0 – 2026-12-31
+
+- **The tester replays before it uses AI.** With `e2e_dir` set in the config, a regression browser case that passed by hand is saved as a script and later runs replay it from the shell. The AI looks only at what broke.
+- **It repairs actions, never checks.** A wrong result is a bug. A changed label, missing control or extra step that the story does not explain is a bug too. Only the broken action may be repaired, and each repair is listed in `test-report.md` for review. Why: a [case study of autonomous test repair](https://arxiv.org/abs/2605.01471) found repairs that passed by weakening a check or deleting a test.
+- Saved scripts match labels exactly. Found in a trial on a real app: a renamed button still passed, because Playwright matches part of a name by default.
+- With `e2e_dir: none` nothing changes.
+
 ## 0.38.1 – 2026-12-30
 
 - The one-hat check no longer refuses a role that was named in the same message as its work. The session transcript is written about 0.1 seconds late, so before refusing, `hooks/plan_first.py` now waits (2 seconds at most) until its own call is in it and checks again. A role that was not named is still refused.

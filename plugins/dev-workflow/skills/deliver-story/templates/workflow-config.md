@@ -30,7 +30,7 @@ Delete these comments when filling it in.
 
 ## Ownership of code-like files
 - coder: app source, unit/integration tests, app config
-- tester: `e2e_dir: <path or none>`
+- tester: `e2e_dir: <path or none>` (a path: passed regression browser cases are saved there as scripts and replayed without AI; none: every browser case is run by hand)
 - devops: `devops_files: Dockerfile, docker-compose*.yml, .github/workflows/**, infra/**, .env.example`
 
 ## Branch

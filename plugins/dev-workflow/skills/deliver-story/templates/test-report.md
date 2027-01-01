@@ -26,7 +26,7 @@ Delete these comments when filling it in.
 | T-4 | PASS | layout at 375 | `evidence/RUN-1/T-4.png` (visual check) | |
 
 Result values: PASS · FAIL · BLOCKED (precondition or plan gap) · SKIPPED (with reason).
-Summary: <n> pass / <n> fail / <n> blocked. Test data created: …
+Summary: <n> pass / <n> fail / <n> blocked. Replayed without AI: <n>; repaired: <n> (each with `repaired: old → new, why` in its notes). Test data created: …
 Screenshots taken: <n> (why: e.g. T-4 layout at 375, T-2 failure proof); text evidence is the default.
 
 ## Completion summary (when the verdict is final)
