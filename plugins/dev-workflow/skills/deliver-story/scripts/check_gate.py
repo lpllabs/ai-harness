@@ -12,10 +12,11 @@ Run it before logging the matching handoff line (commit: before each commit); a 
   all-passed  no open bug; every case of testing-plan.md (but the baseline T-0) has a result in test-report.md;
               each case's latest result is PASS, or SKIPPED or WAIVED with a reason in the notes cell
   delivered   all-passed checks, no open decision, a summary that names every DEC-n the human did not settle, every RK-n risk logged and every V-n view of design.md, and ALL-PASSED / ACCEPTED / DESIGN-OK final /
-              RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST
+              RELEASE-READY (for roles in scope) logged after the last CODE-READY or FIXED-RETEST;
+              with frozen.txt (freeze.py): ALL-PASSED and DESIGN-OK final name the code frozen last, and the code is still that
   commit      delivered checks, run-log.md, WRAPPED after the last DELIVERED; with --docs, no pending:<STORY> stamp
 """
-import re, subprocess, sys
+import hashlib, re, subprocess, sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -83,6 +84,33 @@ def changed_code(top):
             if p.is_file() and is_code(p):
                 out[p] = p.stat().st_mtime
     return out
+
+
+def code_id(repos):
+    """Short hash of every code file (committed or not) in the repos: the same code gives the same id in any copy."""
+    h = hashlib.sha256()
+    for top in (Path(r).resolve() for r in repos):
+        names = subprocess.run(["git", "-C", str(top), "ls-files", "-co", "--exclude-standard", "-z"], capture_output=True, text=True, check=True).stdout
+        for n in sorted(set(names.split("\0")) - {""}):
+            if (top / n).is_file() and is_code(top / n):
+                h.update(f"{top.name}/{n}\0{hashlib.sha256((top / n).read_bytes()).hexdigest()}\n".encode())
+    return h.hexdigest()[:10]
+
+
+def frozen_fails(folder, log, types, still):
+    """What was approved is the code frozen last; still: it must also be the code there is now."""
+    lines = (read(folder, "frozen.txt") or "").split("\n")[:-1]
+    if not lines:
+        return []
+    last_id, *repos = lines[-1].split("\t")
+    fails = []
+    for t in types:
+        said = [l for l in log.splitlines() if re.search(rf"\] {t}\b", l)]
+        if said and f"code:{last_id}" not in said[-1]:
+            fails.append(f"the last {t} line does not name code:{last_id}, the code frozen last: it judged an older copy")
+    if still and code_id([Path(folder) / r for r in repos]) != last_id:
+        fails.append(f"the code changed after code:{last_id} was frozen: freeze it again, then retest and review the change")
+    return fails
 
 
 def story_repos(folder):
@@ -205,6 +233,8 @@ def check(gate, folder, cmd=None, docs=None):
             for t in need:
                 if last(ev, t) <= code:
                     fails.append(f"no {t} line after the last code change in handoff-log.md")
+            # commit: a rebase may have changed the code by then, SKILL.md Step 2.3 reruns the tests
+            fails += frozen_fails(folder, read(folder, "handoff-log.md") or "", [t for t in need if t in ("ALL-PASSED", "DESIGN-OK final")], gate == "delivered")
             if gate == "commit":
                 if read(folder, "run-log.md") is None:
                     fails.append("run-log.md missing")
